@@ -50,7 +50,7 @@ spec:
           spotify-navidrome-sync:
             image:
               repository: ghcr.io/davralin/spotify-navidrome-sync
-              tag: 2026.11.23@sha256:a511a2d7ec1c83857ecd6a16d279cff67dfdfa5521c3b9daa43d31eef0ba58be
+              tag: 2026.11.30@sha256:1bb36bbfd4195ff02d0fc4d18fb29fe83bb29947b1917f69f36793757c313af9
             args:
               - /config/config.yaml
             env:
