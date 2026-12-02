@@ -46,7 +46,7 @@ spec:
           warrior:
             image:
               repository: atdr.meo.ws/archiveteam/warrior-dockerfile
-              tag: latest@sha256:23a6ae67c436ccfe56ebfd787f4c54c8278cc5ba6dcb64fba6cea51acdc3082d
+              tag: latest@sha256:6e2ec92a2f4c157c7acc100dfa9c1618b4a3087cf8cc3567baf5078199f400a9
             env:
               TZ: "${TIMEZONE}"
               DOWNLOADER: "davralin"
