@@ -189,6 +189,15 @@ spec:
               ports:
                 - port: 8025
                   protocol: TCP
+            - to:
+                - podSelector:
+                    matchLabels:
+                      app.kubernetes.io/controller: tunarr
+                      app.kubernetes.io/instance: media-tunarr
+                      app.kubernetes.io/name: media-tunarr
+              ports:
+                - port: 8000
+                  protocol: TCP
           ingress:
             - from:
                 - namespaceSelector:
@@ -240,5 +249,10 @@ spec:
                       app.kubernetes.io/controller: tracearr
                       app.kubernetes.io/instance: media-tracearr
                       app.kubernetes.io/name: media-tracearr
+                - podSelector:
+                    matchLabels:
+                      app.kubernetes.io/controller: tunarr
+                      app.kubernetes.io/instance: media-tunarr
+                      app.kubernetes.io/name: media-tunarr
               ports:
                 - port: *port
