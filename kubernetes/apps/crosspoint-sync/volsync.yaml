@@ -57,6 +57,7 @@ spec:
             copyMethod: Direct
             pruneIntervalDays: 7
             repository: crosspoint-sync-volsync-secret
+            unlock: "2026-12-03"
             moverSecurityContext:
               runAsUser: 1000
               runAsGroup: 1000

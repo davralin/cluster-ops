@@ -59,6 +59,7 @@ spec:
             cacheAccessModes: ["ReadWriteOnce"]
             pruneIntervalDays: 7
             repository: syncthing-volsync-secret
+            unlock: "2026-12-03"
             moverSecurityContext:
               runAsUser: 1000
               runAsGroup: 1000
