@@ -107,6 +107,15 @@ spec:
         existingClaim: tunarr
         globalMounts:
           - path: /config/tunarr
+      media:
+        enabled: true
+        existingClaim: media
+        advancedMounts:
+          tunarr:
+            tunarr:
+              - path: /data
+                subPath: .
+                readOnly: true
       tmp:
         type: emptyDir
         globalMounts:
