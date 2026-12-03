@@ -28,6 +28,10 @@ spec:
     remediation:
       retries: 10
   values:
+    sourceController:
+      extraEnv:
+        - name: TUF_ROOT
+          value: /tmp/.sigstore
     imageAutomationController:
       create: false
     imageReflectionController:
