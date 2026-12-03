@@ -49,16 +49,19 @@ spec:
           qbit-manage:
             image:
               repository: ghcr.io/stuffanthings/qbit_manage
-              tag: v4.15.0@sha256:f8db47d6533bac7c7f71d367545c5059d7228bcca188db1e059dbf4a693d8362
+              tag: v5.0.0@sha256:42eb8c7071f753192c7fbc55e398228fc803a25ca70f810d3fae0db3e8896c51
             env:
               TZ: "${TIMEZONE}"
               QBT_CONFIG: "/config/config.yml"
               QBT_DEBUG: true
               QBT_TRACE: true
-              QBT_WEB_SERVER: true
             probes:
               liveness: &probes
                 enabled: true
+                command:
+                  - /usr/bin/pgrep
+                  - -x
+                  - python3
               readiness: *probes
               startup: *probes
             securityContext:
@@ -73,33 +76,6 @@ spec:
                 memory: 100Mi
               limits:
                 memory: 200Mi
-    service:
-      qbit-manage:
-        controller: *name
-        ports:
-          http:
-            port: &port 8181
-    ingress:
-      qbit-manage:
-        enabled: true
-        annotations:
-          haproxy.org/allow-list: "${HAPROXY_WHITELIST}"
-          haproxy.org/ssl-redirect-port: "443"
-          haproxy.org/response-set-header: |
-            Strict-Transport-Security "max-age=31536000"
-            X-Frame-Options "DENY"
-            X-Content-Type-Options "nosniff"
-            Referrer-Policy "strict-origin-when-cross-origin"
-        hosts:
-          - host: &host "qbit-manage.${SECRET_DEFAULT_DOMAIN}"
-            paths:
-              - path: /
-                service:
-                  identifier: qbit-manage
-                  port: http
-        tls:
-          - hosts:
-              - *host
     persistence:
       config:
         enabled: true
@@ -143,13 +119,3 @@ spec:
               ports:
                 - port: 8080
                   protocol: TCP
-          ingress:
-            - from:
-                - namespaceSelector:
-                    matchLabels:
-                      kubernetes.io/metadata.name: haproxy-controller
-                  podSelector:
-                    matchLabels:
-                      app.kubernetes.io/name: kubernetes-ingress
-              ports:
-                - port: *port
