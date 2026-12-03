@@ -1,0 +1,20 @@
+---
+# Temporary mirror while Aqua's official OCI publishing is unavailable; track upstream issue #3014.
+apiVersion: source.toolkit.fluxcd.io/v1
+kind: OCIRepository
+metadata:
+  name: trivy-operator
+  namespace: flux-system
+spec:
+  interval: 30m
+  layerSelector:
+    mediaType: application/vnd.cncf.helm.chart.content.v1.tar+gzip
+    operation: copy
+  ref:
+    tag: 0.38.1
+  url: oci://ghcr.io/home-operations/charts-mirror/trivy-operator
+  verify:
+    provider: cosign
+    matchOIDCIdentity:
+      - issuer: ^https://token.actions.githubusercontent.com$
+        subject: ^https://github.com/home-operations/charts-mirror.*$

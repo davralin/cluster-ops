@@ -108,6 +108,7 @@ Every namespace has a default-deny network policy. Ingress and egress are explic
 | [Garmin Exporter](https://github.com/barnes-c/garmin_exporter) | Garmin Connect metrics exporter |
 | [Uptime Kuma](https://uptime.kuma.pet/) | Service uptime monitoring |
 | [Kubescape](https://kubescape.io/) | Kubernetes posture, compliance, and vulnerability scanning |
+| [Trivy Operator](https://github.com/aquasecurity/trivy-operator) | Cluster-wide workload image vulnerability reports |
 | [Syncthing](https://syncthing.net/) | File synchronization |
 | [OwnTracks](https://owntracks.org/) | Location tracking |
 | [signal-cli](https://github.com/AsamK/signal-cli) | Signal messaging REST API |
