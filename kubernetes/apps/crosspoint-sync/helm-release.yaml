@@ -46,7 +46,7 @@ spec:
           crosspoint-sync:
             image:
               repository: ghcr.io/crosspoint-reader/crosspoint-sync
-              tag: main@sha256:f8c3ca3e33183a91bd4871505a625fe93a6b7335a6b7bd95895bf3c0b37c9152
+              tag: main@sha256:821efaf1ecb667c6d2db134c536547f1d014efcdc9803f406024e808065e04e0
             env:
               TZ: "${TIMEZONE}"
               PORT: "8080"
