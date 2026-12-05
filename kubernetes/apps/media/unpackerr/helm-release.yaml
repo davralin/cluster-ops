@@ -52,13 +52,13 @@ spec:
               TZ: "${TIMEZONE}"
               UN_WEBSERVER_LISTEN_ADDR: ""
               UN_ACTIVITY: true
-              UN_LIDARR_0_URL: http://lidarr.media.svc.cluster.local:8686
+              UN_LIDARR_0_URL: http://lidarr:8686
               UN_LIDARR_0_API_KEY: "${SECRET_LIDARR_API_KEY}"
-              UN_READARR_0_URL: http://chaptarr.media.svc.cluster.local:8789
+              UN_READARR_0_URL: http://chaptarr:8789
               UN_READARR_0_API_KEY: "${SECRET_CHAPTARR_API_KEY}"
-              UN_SONARR_0_URL: http://sonarr.media.svc.cluster.local:8989
+              UN_SONARR_0_URL: http://sonarr:8989
               UN_SONARR_0_API_KEY: "${SECRET_SONARR_API_KEY}"
-              UN_RADARR_0_URL: http://radarr.media.svc.cluster.local:7878
+              UN_RADARR_0_URL: http://radarr:7878
               UN_RADARR_0_API_KEY: "${SECRET_RADARR_API_KEY}"
             securityContext:
               allowPrivilegeEscalation: false

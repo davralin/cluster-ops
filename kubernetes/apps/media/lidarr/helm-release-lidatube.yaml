@@ -55,7 +55,7 @@ spec:
             env:
               TZ: "${TIMEZONE}"
               lidarr_api_key: "${SECRET_LIDARR_API_KEY}"
-              lidarr_address: "http://lidarr.media.svc.cluster.local:8686"
+              lidarr_address: "http://lidarr:8686"
             probes:
               liveness: &probes
                 enabled: true

@@ -59,7 +59,7 @@ spec:
                   secretKeyRef:
                     name: prowlarr-config
                     key: POSTGRES_PASSWORD
-              PROWLARR__POSTGRES__HOST: prowlarr-postgres-v18-rw.media.svc.cluster.local
+              PROWLARR__POSTGRES__HOST: prowlarr-postgres-v18-rw
               PROWLARR__POSTGRES__PORT: "5432"
               PROWLARR__POSTGRES__USER: "prowlarr"
               PROWLARR__POSTGRES__MAINDB: prowlarr_main

@@ -59,7 +59,7 @@ spec:
                   secretKeyRef:
                     name: sonarr-config
                     key: POSTGRES_PASSWORD
-              SONARR__POSTGRES__HOST: sonarr-postgres-v18-rw.media.svc.cluster.local
+              SONARR__POSTGRES__HOST: sonarr-postgres-v18-rw
               SONARR__POSTGRES__PORT: "5432"
               SONARR__POSTGRES__USER: "sonarr"
               SONARR__POSTGRES__MAINDB: sonarr_main

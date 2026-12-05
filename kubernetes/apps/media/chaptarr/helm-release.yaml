@@ -54,7 +54,7 @@ spec:
             env:
               TZ: "${TIMEZONE}"
               CHAPTARR__AUTH__APIKEY: "${SECRET_CHAPTARR_API_KEY}"
-              CHAPTARR__POSTGRES__HOST: chaptarr-postgres-v18-rw.media.svc.cluster.local
+              CHAPTARR__POSTGRES__HOST: chaptarr-postgres-v18-rw
               CHAPTARR__POSTGRES__PORT: "5432"
               CHAPTARR__POSTGRES__USER: "chaptarr"
               CHAPTARR__POSTGRES__PASSWORD:

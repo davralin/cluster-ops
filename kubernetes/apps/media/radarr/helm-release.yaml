@@ -59,7 +59,7 @@ spec:
                   secretKeyRef:
                     name: radarr-config
                     key: POSTGRES_PASSWORD
-              RADARR__POSTGRES__HOST: radarr-postgres-v18-rw.media.svc.cluster.local
+              RADARR__POSTGRES__HOST: radarr-postgres-v18-rw
               RADARR__POSTGRES__PORT: "5432"
               RADARR__POSTGRES__USER: "radarr"
               RADARR__POSTGRES__MAINDB: radarr_main
