@@ -1,0 +1,31 @@
+---
+- name: Set sshd_config
+  ansible.builtin.template:
+    src: sshd_config.j2
+    dest: /etc/ssh/sshd_config
+    group: root
+    owner: root
+    force: true
+    mode: '0644'
+    validate: /usr/sbin/sshd -t -f %s
+  become: true
+  notify: Restart sshd
+
+- name: Ensure SSH client config drop-in directory exists
+  ansible.builtin.file:
+    path: /etc/ssh/ssh_config.d
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+  become: true
+
+- name: Set SSH client config drop-in
+  ansible.builtin.template:
+    src: ssh_config.j2
+    dest: /etc/ssh/ssh_config.d/10-cluster-ops.conf
+    owner: root
+    group: root
+    mode: '0644'
+    validate: 'ssh -G -F %s localhost'
+  become: true

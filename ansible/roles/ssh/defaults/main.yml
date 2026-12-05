@@ -18,3 +18,5 @@ sshd_compression: "NO"
 # We don't want root-logins at all, but instead rely on dedicated users with sudo.
 # OS-default is "prohibit-password"
 sshd_root_login: "NO"
+
+ssh_client_macs: "umac-128-etm@openssh.com,hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com"
