@@ -46,7 +46,7 @@ spec:
           garmin-exporter:
             image:
               repository: ghcr.io/barnes-c/garmin_exporter
-              tag: 2.0.1@sha256:d2fe08fc0e08ad0e19957ca59a9e192816f9d58c790085375d8f3f9ceda130df
+              tag: 2.0.2@sha256:dc2f05c43d0b8e1f4c10f387dcff8febc685c12c344992ff32af53663a715c20
             env:
               GARMIN_CACHE_TTL: 30m
               GARMIN_TOKEN_FILE: /data/garmin_token.json
