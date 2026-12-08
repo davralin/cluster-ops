@@ -51,7 +51,7 @@ spec:
           lidatube:
             image:
               repository: docker.io/thewicklowwolf/lidatube
-              tag: 0.2.61@sha256:dde98f4bf338ccfc02e3326179895c56b8906d3627fe5e6b32b52bb899b5c634
+              tag: 0.2.62@sha256:b4bf129c4672dd06326cf2f3ab24a3aa8637390a8c812ebba0571f067bcd9abc
             env:
               TZ: "${TIMEZONE}"
               lidarr_api_key: "${SECRET_LIDARR_API_KEY}"

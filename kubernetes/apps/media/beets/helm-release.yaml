@@ -46,7 +46,7 @@ spec:
           beets:
             image:
               repository: ghcr.io/davralin/beets
-              tag: 2.14.1@sha256:0a78fec6dd051d6cc2ecc6adc01f5d56927f4b9301ec3f694b9135c16c8a172b
+              tag: 2.15.0@sha256:d6126eaf3923ca1f8378be9397e70464e7db26d6fd1a4f8dbf4d782d4512b3e8
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true

@@ -50,7 +50,7 @@ spec:
           daily-video-ripper:
             image:
               repository: ghcr.io/davralin/ripbox
-              tag: 2026.11.05@sha256:5924ee7192ce1e51a4225bc2a9a8864a0423cac40b0e6b1b1b610bd3d3892b95
+              tag: 2026.12.08@sha256:e5360ca2b1becc2c2fc902f07cbde4751afec265c33a3ed9b9aabbcc474606d3
             command: ['/media/videoripper.sh']
             securityContext:
               allowPrivilegeEscalation: false
