@@ -46,7 +46,7 @@ spec:
           hermes-signal:
             image:
               repository: ghcr.io/asamk/signal-cli
-              tag: 0.14.10@sha256:34b52a33a89ce832fece924a78da811c789945ccc189dd6244f6c8d36c5aa4ff
+              tag: 0.14.11@sha256:5b5aee2ff2a7b94e7aad36465f16ebc621e76a98fafc7c35728e12a67acbc658
             env:
               TZ: "${TIMEZONE}"
               SIGNAL_ACCOUNT:
