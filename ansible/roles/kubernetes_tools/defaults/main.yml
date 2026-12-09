@@ -3,12 +3,12 @@
 flux_version: v2.10.1
 flux_dl_url: https://github.com/fluxcd/flux2/releases/download/{{ flux_version }}/flux_{{ flux_version_tag }}_linux_amd64.tar.gz
 # renovate: datasource=docker depName=ghcr.io/siderolabs/kubelet
-kubernetes_version: v1.37.3
+kubernetes_version: v1.37.4
 kubernetes_pkg_version: "{{ kubernetes_version.split('.')[:2] | join('.') }}"
 # renovate: datasource=github-releases depName=getsops/sops
 sops_version: v3.13.3
 # renovate: datasource=github-releases depName=siderolabs/talos
-talosctl_version: v1.14.7
+talosctl_version: v1.14.8
 # renovate: datasource=github-releases depName=budimanjojo/talhelper
 talhelper_version: v3.1.17
 # renovate: datasource=github-releases depName=kubevirt/kubevirt

@@ -11,7 +11,7 @@ spec:
   chart:
     spec:
       chart: kubernetes-ingress
-      version: 1.58.1
+      version: 1.58.2
       sourceRef:
         kind: HelmRepository
         name: haproxytech-charts
