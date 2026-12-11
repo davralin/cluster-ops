@@ -47,7 +47,7 @@ spec:
           exim:
             image:
               repository: ghcr.io/devture/exim-relay
-              tag: 4.100.3-r0-1@sha256:6391d4bfe0aa29aaaa6cbb219625dcb1e55a412215f58f2a850e85eb9df69716
+              tag: 4.100.3-r0-2@sha256:868bdb20866b464b7c01812b8e5726a9a66c6ccd9e143bbc0a13f5547ff77d66
             env:
               HOSTNAME: "smtp.${SECRET_DEFAULT_DOMAIN}"
               SMARTHOST:
