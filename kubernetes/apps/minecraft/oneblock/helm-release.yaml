@@ -168,7 +168,7 @@ spec:
       enabled: true
       image:
         repository: ghcr.io/itzg/mc-backup
-        tag: "2026.12.1@sha256:8296a723d855b6c96194820fe383086cedc63ba6f2ee8c214f3899911115948f"
+        tag: "2026.12.2@sha256:1607bc2a18a21d701c3ac607a8585bf1158a008cfb3363e881c1a5e4120c8301"
       pauseIfNoPlayers: true
       backupMethod: rclone
       excludes: "*.jar,cache,logs,lost+found"
