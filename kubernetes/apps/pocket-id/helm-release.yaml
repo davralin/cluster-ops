@@ -51,7 +51,7 @@ spec:
           pocket-id:
             image:
               repository: ghcr.io/pocket-id/pocket-id
-              tag: v2.19.3@sha256:529414f832a4613ad0c02f3567e451f155e863d5755510f47bf382699bafef27
+              tag: v3.0.0@sha256:1245337d448f53626d7dad60babd8971360ffc1feef7950a49664b6ba69d7002
             env:
               TZ: "${TIMEZONE}"
               ENCRYPTION_KEY:
@@ -149,6 +149,11 @@ spec:
         type: emptyDir
         globalMounts:
           - path: /tmp
+      cache:
+        enabled: true
+        type: emptyDir
+        globalMounts:
+          - path: /app/cache
     networkpolicies:
       pocket-id:
         enabled: true
