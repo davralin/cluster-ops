@@ -55,6 +55,7 @@ patches:
 controlPlane:
   certSANs:
     - 10.0.1.100
+    - homeprod.internal
   patches:
     - |-
       cluster:
