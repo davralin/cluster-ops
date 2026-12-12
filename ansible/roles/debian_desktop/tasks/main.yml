@@ -95,6 +95,7 @@
       - gvfs-backends
       - libmtp-runtime
       - tumbler # image preview
+      - heif-thumbnailer
 
 - name: Installing ssh/gpg-agent-stuff
   ansible.builtin.apt:
