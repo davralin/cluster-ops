@@ -1,0 +1,354 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &name nametag
+  namespace: flux-system
+spec:
+  interval: 30m
+  chartRef:
+    kind: OCIRepository
+    name: nametag
+    namespace: flux-system
+  driftDetection:
+    mode: enabled
+  targetNamespace: nametag
+  install:
+    createNamespace: true
+    remediation:
+      retries: 10
+  upgrade:
+    remediation:
+      retries: 10
+  dependsOn:
+    - name: nametag-postgres
+      namespace: flux-system
+  values:
+    fullnameOverride: *name
+    global:
+      createDefaultServiceAccount: false
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsUser: 1001
+        runAsGroup: 1001
+        fsGroup: 1001
+        fsGroupChangePolicy: OnRootMismatch
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+    controllers:
+      nametag:
+        containers:
+          nametag:
+            image:
+              repository: ghcr.io/mattogodoy/nametag
+              tag: 0.69.0@sha256:d54f529e0416a038a2fdd958f9301cdb21b2bcb4caf182e5e95d03389018addd
+            env:
+              DB_HOST: nametag-postgres-rw.nametag.svc.cluster.local.
+              DB_PORT: "5432"
+              DB_NAME: nametag
+              DB_USER: nametag
+              DB_PASSWORD:
+                valueFrom:
+                  secretKeyRef:
+                    name: nametag-basic-auth
+                    key: password
+              NEXTAUTH_URL: "https://nametag.${SECRET_DEFAULT_DOMAIN}"
+              NEXTAUTH_SECRET:
+                valueFrom:
+                  secretKeyRef:
+                    name: nametag-secret
+                    key: NEXTAUTH_SECRET
+              CRON_SECRET:
+                valueFrom:
+                  secretKeyRef:
+                    name: nametag-secret
+                    key: CRON_SECRET
+              DISABLE_REGISTRATION: "true"
+              DISABLE_GEOCODING: "false"
+              GEOCODER_URL: https://nominatim.openstreetmap.org
+              TZ: "${TIMEZONE}"
+            probes:
+              liveness: &healthProbe
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/health
+                    port: &port 3000
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 3
+              readiness:
+                <<: *healthProbe
+                spec:
+                  httpGet:
+                    path: /api/health
+                    port: *port
+                  periodSeconds: 10
+                  timeoutSeconds: 5
+                  failureThreshold: 3
+              startup:
+                <<: *healthProbe
+                spec:
+                  httpGet:
+                    path: /api/health
+                    port: *port
+                  periodSeconds: 10
+                  timeoutSeconds: 5
+                  failureThreshold: 60
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
+            resources:
+              requests:
+                cpu: 100m
+                memory: 512Mi
+              limits:
+                memory: 1Gi
+      cron-send-reminders: &cronController
+        type: cronjob
+        cronjob:
+          schedule: "0 8 * * *"
+          timeZone: "${TIMEZONE}"
+          concurrencyPolicy: Forbid
+          successfulJobsHistory: 1
+          failedJobsHistory: 3
+        containers:
+          cron: &cronContainer
+            image:
+              repository: docker.io/library/busybox
+              tag: 1.38.0@sha256:a46257e06c82ad85242d0d38077d0a52d9896389ca60a1a59d3463db586e5fa4
+            command: [wget]
+            args:
+              - -q
+              - -O
+              - /dev/null
+              - "--header=Authorization: Bearer $(CRON_SECRET)"
+              - http://nametag:3000/api/cron/send-reminders
+            env:
+              CRON_SECRET:
+                valueFrom:
+                  secretKeyRef:
+                    name: nametag-secret
+                    key: CRON_SECRET
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
+            resources:
+              requests:
+                cpu: 10m
+                memory: 64Mi
+              limits:
+                memory: 128Mi
+      cron-purge-deleted:
+        <<: *cronController
+        cronjob:
+          schedule: "0 3 * * *"
+          timeZone: "${TIMEZONE}"
+          concurrencyPolicy: Forbid
+          successfulJobsHistory: 1
+          failedJobsHistory: 3
+        containers:
+          cron:
+            <<: *cronContainer
+            args:
+              - -q
+              - -O
+              - /dev/null
+              - "--header=Authorization: Bearer $(CRON_SECRET)"
+              - http://nametag:3000/api/cron/purge-deleted
+      cron-carddav-sync:
+        <<: *cronController
+        cronjob:
+          schedule: "0 2,10,18 * * *"
+          timeZone: "${TIMEZONE}"
+          concurrencyPolicy: Forbid
+          successfulJobsHistory: 1
+          failedJobsHistory: 3
+        containers:
+          cron:
+            <<: *cronContainer
+            args:
+              - -q
+              - -O
+              - /dev/null
+              - "--header=Authorization: Bearer $(CRON_SECRET)"
+              - http://nametag:3000/api/cron/carddav-sync
+      cron-geocode:
+        <<: *cronController
+        cronjob:
+          schedule: "37 13 * * *"
+          timeZone: "${TIMEZONE}"
+          concurrencyPolicy: Forbid
+          successfulJobsHistory: 1
+          failedJobsHistory: 3
+        containers:
+          cron:
+            <<: *cronContainer
+            args:
+              - -q
+              - -O
+              - /dev/null
+              - "--header=Authorization: Bearer $(CRON_SECRET)"
+              - http://nametag:3000/api/cron/geocode
+    service:
+      nametag:
+        controller: *name
+        primary: true
+        ports:
+          http:
+            port: *port
+    ingress:
+      nametag:
+        enabled: true
+        annotations:
+          haproxy.org/allow-list: "${HAPROXY_WHITELIST}"
+          haproxy.org/ssl-redirect-port: "443"
+          haproxy.org/response-set-header: |
+            Strict-Transport-Security "max-age=31536000"
+            X-Frame-Options "SAMEORIGIN"
+            X-Content-Type-Options "nosniff"
+            Referrer-Policy "strict-origin-when-cross-origin"
+        hosts:
+          - host: &host "nametag.${SECRET_DEFAULT_DOMAIN}"
+            paths:
+              - path: /
+                service:
+                  identifier: nametag
+                  port: http
+        tls:
+          - hosts:
+              - *host
+    persistence:
+      photos:
+        existingClaim: nametag
+        advancedMounts:
+          nametag:
+            nametag:
+              - path: /app/data/photos
+      tmp:
+        type: emptyDir
+        advancedMounts:
+          nametag:
+            nametag:
+              - path: /tmp
+      next-cache:
+        type: emptyDir
+        advancedMounts:
+          nametag:
+            nametag:
+              - path: /app/.next/cache
+    networkpolicies:
+      nametag:
+        enabled: true
+        type: cilium
+        controller: *name
+        description: Restrict Nametag ingress and egress to required services.
+        ingress:
+          - fromEndpoints:
+              - matchLabels:
+                  k8s:io.kubernetes.pod.namespace: haproxy-controller
+                  k8s:app.kubernetes.io/name: kubernetes-ingress
+              - matchLabels:
+                  k8s:io.kubernetes.pod.namespace: nametag
+                  k8s:app.kubernetes.io/controller: cron-send-reminders
+              - matchLabels:
+                  k8s:io.kubernetes.pod.namespace: nametag
+                  k8s:app.kubernetes.io/controller: cron-purge-deleted
+              - matchLabels:
+                  k8s:io.kubernetes.pod.namespace: nametag
+                  k8s:app.kubernetes.io/controller: cron-carddav-sync
+              - matchLabels:
+                  k8s:io.kubernetes.pod.namespace: nametag
+                  k8s:app.kubernetes.io/controller: cron-geocode
+            toPorts:
+              - ports:
+                  - port: "3000"
+                    protocol: TCP
+        egress:
+          - toEndpoints:
+              - matchLabels:
+                  k8s:io.kubernetes.pod.namespace: kube-system
+                  k8s:k8s-app: kube-dns
+            toPorts:
+              - ports:
+                  - port: "53"
+                    protocol: UDP
+                  - port: "53"
+                    protocol: TCP
+                rules:
+                  dns:
+                    - matchName: nametag-postgres-rw.nametag.svc.cluster.local
+                    - matchName: "cloud.${SECRET_DEFAULT_DOMAIN}"
+                    - matchName: nominatim.openstreetmap.org
+          - toEndpoints:
+              - matchLabels:
+                  k8s:io.kubernetes.pod.namespace: nametag
+                  k8s:cnpg.io/cluster: nametag-postgres
+            toPorts:
+              - ports:
+                  - port: "5432"
+                    protocol: TCP
+          - toFQDNs:
+              - matchName: "cloud.${SECRET_DEFAULT_DOMAIN}"
+              - matchName: nominatim.openstreetmap.org
+            toPorts:
+              - ports:
+                  - port: "443"
+                    protocol: TCP
+      cron-send-reminders:
+        enabled: true
+        controller: cron-send-reminders
+        policyTypes: [Egress, Ingress]
+        rules:
+          egress: &cronEgress
+            - to:
+                - namespaceSelector:
+                    matchLabels:
+                      kubernetes.io/metadata.name: kube-system
+                  podSelector:
+                    matchLabels:
+                      k8s-app: kube-dns
+              ports:
+                - port: 53
+                  protocol: UDP
+                - port: 53
+                  protocol: TCP
+            - to:
+                - podSelector:
+                    matchLabels:
+                      app.kubernetes.io/controller: nametag
+              ports:
+                - port: 3000
+                  protocol: TCP
+          ingress: []
+      cron-purge-deleted:
+        enabled: true
+        controller: cron-purge-deleted
+        policyTypes: [Egress, Ingress]
+        rules:
+          egress: *cronEgress
+          ingress: []
+      cron-carddav-sync:
+        enabled: true
+        controller: cron-carddav-sync
+        policyTypes: [Egress, Ingress]
+        rules:
+          egress: *cronEgress
+          ingress: []
+      cron-geocode:
+        enabled: true
+        controller: cron-geocode
+        policyTypes: [Egress, Ingress]
+        rules:
+          egress: *cronEgress
+          ingress: []
