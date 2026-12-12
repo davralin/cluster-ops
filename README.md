@@ -72,6 +72,7 @@ Every namespace has a default-deny network policy. Ingress and egress are explic
 | Service | Purpose |
 |---------|---------|
 | [Nextcloud](https://nextcloud.com/) | Files, calendar, contacts |
+| [Nametag](https://nametag.one/) | Personal relationship manager |
 | [Paperless-ngx](https://docs.paperless-ngx.com/) | Document management with AI classification |
 | [Actual Budget](https://actualbudget.org/) | Personal finance and budgeting |
 | [Mealie](https://mealie.io/) | Recipe manager |
