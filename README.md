@@ -61,7 +61,6 @@ Every namespace has a default-deny network policy. Ingress and egress are explic
 | [Prowlarr](https://prowlarr.com/) | Indexer management |
 | [Bazarr](https://bazarr.media/) | Subtitle management |
 | [Tdarr](https://tdarr.io/) | Distributed media transcoding |
-| [ErsatzTV](https://ersatztv.org/) | Custom IPTV channels |
 | [Tunarr](https://tunarr.com/) | Custom IPTV channels |
 | [Recyclarr](https://recyclarr.dev/) | Quality profile sync for Sonarr/Radarr |
 | [Seerr](https://overseerr.dev/) | Media request management |

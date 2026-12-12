@@ -170,14 +170,6 @@ spec:
               ports:
                 - port: 80
             - to:
-                - podSelector:
-                    matchLabels:
-                      app.kubernetes.io/controller: ersatztv
-                      app.kubernetes.io/instance: media-ersatztv
-                      app.kubernetes.io/name: media-ersatztv
-              ports:
-                - port: 8409
-            - to:
                 - namespaceSelector:
                     matchLabels:
                       kubernetes.io/metadata.name: mailrelay
@@ -214,11 +206,6 @@ spec:
                       app.kubernetes.io/controller: cloudflared
                       app.kubernetes.io/instance: cloudflared-cloudflared
                       app.kubernetes.io/name: cloudflared-cloudflared
-                - podSelector:
-                    matchLabels:
-                      app.kubernetes.io/controller: ersatztv
-                      app.kubernetes.io/instance: media-ersatztv
-                      app.kubernetes.io/name: media-ersatztv
                 - podSelector:
                     matchLabels:
                       app.kubernetes.io/controller: seerr
