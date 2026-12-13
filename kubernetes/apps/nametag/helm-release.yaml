@@ -310,6 +310,10 @@ spec:
               - ports:
                   - port: "443"
                     protocol: TCP
+          - toServices:
+              - k8sService:
+                  serviceName: haproxy-controller
+                  namespace: haproxy-controller
       cron-send-reminders:
         enabled: true
         controller: cron-send-reminders
