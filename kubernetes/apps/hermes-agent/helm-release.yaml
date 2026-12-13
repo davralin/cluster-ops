@@ -6,15 +6,10 @@ metadata:
   namespace: flux-system
 spec:
   interval: 30m
-  chart:
-    spec:
-      chart: app-template
-      version: 5.4.0
-      sourceRef:
-        kind: HelmRepository
-        name: bjw-s-charts
-        namespace: flux-system
-      interval: 30m
+  chartRef:
+    kind: OCIRepository
+    name: hermes-agent
+    namespace: flux-system
   driftDetection:
     mode: enabled
   targetNamespace: hermes-agent
@@ -49,7 +44,7 @@ spec:
           hermes-agent:
             image:
               repository: docker.io/nousresearch/hermes-agent
-              tag: v2026.9.24@sha256:fca358f12efd65bfaaca05884166f15c0e2788375ca30d77061ac1ebc96452b7
+              tag: v1.0.3@sha256:a573bcc2879965f535d2f4be4dae7165df041f162872afde5ad5d87064682761
             args: ["gateway", "run"]
             env:
               TZ: "${TIMEZONE}"
