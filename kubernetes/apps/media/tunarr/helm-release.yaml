@@ -123,55 +123,53 @@ spec:
     networkpolicies:
       tunarr:
         enabled: true
+        type: cilium
         controller: *name
-        policyTypes:
-          - Egress
-          - Ingress
-        rules:
-          egress:
-            - to:
-                - namespaceSelector:
-                    matchLabels:
-                      kubernetes.io/metadata.name: kube-system
-                  podSelector:
-                    matchLabels:
-                      k8s-app: kube-dns
-              ports:
-                - port: 53
-                  protocol: UDP
-                - port: 53
-                  protocol: TCP
-            - to:
-                - namespaceSelector:
-                    matchLabels:
-                      kubernetes.io/metadata.name: media
-                  podSelector:
-                    matchLabels:
-                      app.kubernetes.io/controller: jellyfin
-                      app.kubernetes.io/instance: media-jellyfin
-                      app.kubernetes.io/name: media-jellyfin
-              ports:
-                - port: 8096
-                  protocol: TCP
-          ingress:
-            - from:
-                - namespaceSelector:
-                    matchLabels:
-                      kubernetes.io/metadata.name: haproxy-controller
-                  podSelector:
-                    matchLabels:
-                      app.kubernetes.io/name: kubernetes-ingress
-              ports:
-                - port: *port
-            - from:
-                - namespaceSelector:
-                    matchLabels:
-                      kubernetes.io/metadata.name: media
-                  podSelector:
-                    matchLabels:
-                      app.kubernetes.io/controller: jellyfin
-                      app.kubernetes.io/instance: media-jellyfin
-                      app.kubernetes.io/name: media-jellyfin
-              ports:
-                - port: *port
-                  protocol: TCP
+        description: Restrict Tunarr traffic to required services and configured remote streams.
+        enableDefaultDeny:
+          ingress: true
+          egress: true
+        ingress:
+          - fromEndpoints:
+              - matchLabels:
+                  k8s:io.kubernetes.pod.namespace: haproxy-controller
+                  k8s:app.kubernetes.io/name: kubernetes-ingress
+              - matchLabels:
+                  k8s:io.kubernetes.pod.namespace: media
+                  k8s:app.kubernetes.io/controller: jellyfin
+                  k8s:app.kubernetes.io/instance: media-jellyfin
+                  k8s:app.kubernetes.io/name: media-jellyfin
+            toPorts:
+              - ports:
+                  - port: "8000"
+                    protocol: TCP
+        egress:
+          - toEndpoints:
+              - matchLabels:
+                  k8s:io.kubernetes.pod.namespace: kube-system
+                  k8s:k8s-app: kube-dns
+            toPorts:
+              - ports:
+                  - port: "53"
+                    protocol: UDP
+                  - port: "53"
+                    protocol: TCP
+                rules:
+                  dns:
+                    - matchPattern: "*"
+          - toEndpoints:
+              - matchLabels:
+                  k8s:io.kubernetes.pod.namespace: media
+                  k8s:app.kubernetes.io/controller: jellyfin
+                  k8s:app.kubernetes.io/instance: media-jellyfin
+                  k8s:app.kubernetes.io/name: media-jellyfin
+            toPorts:
+              - ports:
+                  - port: "8096"
+                    protocol: TCP
+          - toFQDNs:
+              - matchName: nrk-live-no.akamaized.net
+            toPorts:
+              - ports:
+                  - port: "443"
+                    protocol: TCP
