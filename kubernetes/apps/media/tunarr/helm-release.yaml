@@ -169,6 +169,7 @@ spec:
                     protocol: TCP
           - toFQDNs:
               - matchName: nrk-live-no.akamaized.net
+              - matchName: livedrm0.dna.contentdelivery.net
             toPorts:
               - ports:
                   - port: "443"
