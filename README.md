@@ -116,6 +116,7 @@ Every namespace has a default-deny network policy. Ingress and egress are explic
 ### Gaming
 | Service | Purpose |
 |---------|---------|
+| [RomM](https://romm.app/) | Self-hosted game library and metadata manager |
 | [Questarr](https://github.com/Doezer/Questarr) | Game library management and acquisition automation |
 | [Minecraft](https://www.minecraft.net/) | Multiple Java + Bedrock servers |
 

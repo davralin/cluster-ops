@@ -1,0 +1,250 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &name romm
+  namespace: flux-system
+spec:
+  interval: 30m
+  chart:
+    spec:
+      chart: app-template
+      version: 5.4.0
+      sourceRef:
+        kind: HelmRepository
+        name: bjw-s-charts
+        namespace: flux-system
+      interval: 30m
+  driftDetection:
+    mode: enabled
+  targetNamespace: &namespace romm
+  install:
+    createNamespace: true
+    remediation:
+      retries: 10
+  upgrade:
+    remediation:
+      retries: 10
+  dependsOn:
+    - name: romm-postgres
+      namespace: flux-system
+    - name: romm-valkey
+      namespace: flux-system
+  values:
+    fullnameOverride: *name
+    global:
+      createDefaultServiceAccount: false
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      # Provider FQDNs must be queried directly before Kubernetes search suffixes,
+      # which are intentionally not included in the external DNS allowlist.
+      dnsConfig:
+        options:
+          - name: ndots
+            value: "1"
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+    controllers:
+      romm:
+        containers:
+          romm:
+            image:
+              repository: ghcr.io/rommapp/romm
+              tag: 5.5.2@sha256:2a25d29b01e74189b6d64565a9a71ca4c5bd578a2acf45abdc13477599da7076
+            env:
+              S6_YES_I_WANT_A_WORLD_WRITABLE_RUN_BECAUSE_KUBERNETES: "1"
+              ROMM_DB_DRIVER: postgresql
+              DB_HOST: romm-postgres-rw.romm.svc.cluster.local.
+              DB_PORT: "5432"
+              DB_NAME: romm
+              DB_USER: romm
+              DB_PASSWD:
+                valueFrom:
+                  secretKeyRef:
+                    name: romm-basic-auth
+                    key: password
+              ROMM_AUTH_SECRET_KEY:
+                valueFrom:
+                  secretKeyRef:
+                    name: romm-secret
+                    key: ROMM_AUTH_SECRET_KEY
+              REDIS_HOST: romm-valkey.romm.svc.cluster.local.
+              REDIS_PORT: "6379"
+              ROMM_BASE_URL: "https://romm.${SECRET_DEFAULT_DOMAIN}"
+              ROMM_SESSION_SECURE_COOKIE: "true"
+              HASHEOUS_API_ENABLED: "true"
+              HLTB_API_ENABLED: "true"
+              SCREENSCRAPER_USER:
+                valueFrom:
+                  secretKeyRef:
+                    name: romm-secret
+                    key: SCREENSCRAPER_USER
+              SCREENSCRAPER_PASSWORD:
+                valueFrom:
+                  secretKeyRef:
+                    name: romm-secret
+                    key: SCREENSCRAPER_PASSWORD
+              ENABLE_RESCAN_ON_FILESYSTEM_CHANGE: "false"
+              ENABLE_SCHEDULED_RESCAN: "false"
+              ENABLE_SYNC_FOLDER_WATCHER: "false"
+              ENABLE_SYNC_PUSH_PULL: "false"
+            probes:
+              liveness: &healthProbe
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /api/heartbeat
+                    port: &port 8080
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 3
+              readiness:
+                <<: *healthProbe
+                spec:
+                  httpGet:
+                    path: /api/heartbeat
+                    port: *port
+                  periodSeconds: 10
+                  timeoutSeconds: 5
+                  failureThreshold: 3
+              startup:
+                <<: *healthProbe
+                spec:
+                  httpGet:
+                    path: /api/heartbeat
+                    port: *port
+                  periodSeconds: 10
+                  timeoutSeconds: 5
+                  failureThreshold: 60
+            securityContext:
+              allowPrivilegeEscalation: false
+              # RomM's s6 image needs its baked sticky, world-writable /run directory.
+              # Mounting an emptyDir here strips that mode, so retain the image path.
+              readOnlyRootFilesystem: false
+              capabilities:
+                drop:
+                  - ALL
+            resources:
+              requests:
+                cpu: 250m
+                memory: 1Gi
+              limits:
+                memory: 2Gi
+    service:
+      romm:
+        controller: *name
+        primary: true
+        ports:
+          http:
+            port: *port
+    ingress:
+      romm:
+        enabled: true
+        annotations:
+          haproxy.org/allow-list: "${HAPROXY_WHITELIST}"
+          haproxy.org/ssl-redirect-port: "443"
+          haproxy.org/response-set-header: |
+            Strict-Transport-Security "max-age=31536000"
+            X-Frame-Options "SAMEORIGIN"
+            X-Content-Type-Options "nosniff"
+            Referrer-Policy "strict-origin-when-cross-origin"
+        hosts:
+          - host: &host "romm.${SECRET_DEFAULT_DOMAIN}"
+            paths:
+              - path: /
+                service:
+                  identifier: romm
+                  port: http
+        tls:
+          - hosts:
+              - *host
+    persistence:
+      romm:
+        existingClaim: romm
+        advancedMounts:
+          romm:
+            romm:
+              - path: /romm
+      tmp:
+        type: emptyDir
+        advancedMounts:
+          romm:
+            romm:
+              - path: /tmp
+      nginx-conf:
+        type: emptyDir
+        advancedMounts:
+          romm:
+            romm:
+              - path: /etc/nginx/conf.d
+    networkpolicies:
+      romm:
+        enabled: true
+        type: cilium
+        controller: *name
+        description: Restrict RomM ingress and egress to the proxy, database, Valkey, and DNS.
+        ingress:
+          - fromEndpoints:
+              - matchLabels:
+                  k8s:io.kubernetes.pod.namespace: haproxy-controller
+                  k8s:app.kubernetes.io/name: kubernetes-ingress
+            toPorts:
+              - ports:
+                  - port: "8080"
+                    protocol: TCP
+        egress:
+          - toEndpoints:
+              - matchLabels:
+                  k8s:io.kubernetes.pod.namespace: kube-system
+                  k8s:k8s-app: kube-dns
+            toPorts:
+              - ports:
+                  - port: "53"
+                    protocol: UDP
+                  - port: "53"
+                    protocol: TCP
+                rules:
+                  dns:
+                    - matchName: romm-postgres-rw.romm.svc.cluster.local
+                    - matchName: romm-valkey.romm.svc.cluster.local
+                    - matchName: hasheous.org
+                    - matchName: screenscraper.fr
+                    - matchPattern: "*.screenscraper.fr"
+                    - matchName: howlongtobeat.com
+                    - matchName: raw.githubusercontent.com
+                    - matchName: thumbnails.libretro.com
+          - toEndpoints:
+              - matchLabels:
+                  k8s:io.kubernetes.pod.namespace: romm
+                  k8s:cnpg.io/cluster: romm-postgres
+            toPorts:
+              - ports:
+                  - port: "5432"
+                    protocol: TCP
+          - toEndpoints:
+              - matchLabels:
+                  k8s:io.kubernetes.pod.namespace: romm
+                  k8s:app.kubernetes.io/controller: valkey
+            toPorts:
+              - ports:
+                  - port: "6379"
+                    protocol: TCP
+          - toFQDNs:
+              - matchName: hasheous.org
+              - matchName: screenscraper.fr
+              - matchPattern: "*.screenscraper.fr"
+              - matchName: howlongtobeat.com
+              - matchName: raw.githubusercontent.com
+              - matchName: thumbnails.libretro.com
+            toPorts:
+              - ports:
+                  - port: "443"
+                    protocol: TCP

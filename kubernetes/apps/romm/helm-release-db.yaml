@@ -1,0 +1,199 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &name romm-postgres
+  namespace: flux-system
+spec:
+  interval: 30m
+  chart:
+    spec:
+      chart: raw
+      version: v0.3.2
+      sourceRef:
+        kind: HelmRepository
+        name: dysnix-charts
+        namespace: flux-system
+      interval: 30m
+  driftDetection:
+    mode: enabled
+  targetNamespace: &namespace romm
+  install:
+    createNamespace: true
+    remediation:
+      retries: 10
+  upgrade:
+    remediation:
+      retries: 10
+  dependsOn:
+    - name: plugin-barman-cloud
+      namespace: flux-system
+  values:
+    resources:
+      - apiVersion: barmancloud.cnpg.io/v1
+        kind: ObjectStore
+        metadata:
+          name: *name
+          namespace: *namespace
+        spec:
+          retentionPolicy: 7d
+          configuration:
+            destinationPath: s3://postgresql-${CLUSTER_NAME}
+            endpointURL: "https://s3.${SECRET_DEFAULT_DOMAIN}"
+            s3Credentials:
+              accessKeyId:
+                name: *name
+                key: s3-access-key
+              secretAccessKey:
+                name: *name
+                key: s3-secret-key
+              region:
+                name: *name
+                key: region
+            wal:
+              compression: bzip2
+              maxParallel: 4
+      - apiVersion: postgresql.cnpg.io/v1
+        kind: Cluster
+        metadata:
+          name: *name
+          namespace: *namespace
+        spec:
+          instances: 2
+          affinity:
+            enablePodAntiAffinity: true
+            topologyKey: kubernetes.io/hostname
+            podAntiAffinityType: required
+          imageName: ghcr.io/cloudnative-pg/postgresql:19.0-standard-trixie@sha256:1bc76135bc5d85412cac6b921aa18999a65fc95ffb5e7232b4c60046c94f52ff
+          primaryUpdateStrategy: unsupervised
+          storage:
+            size: 2Gi
+            storageClass: "${STORAGE_READWRITEONCE}"
+          walStorage:
+            size: 1Gi
+            storageClass: "${STORAGE_READWRITEONCE}"
+          managed:
+            roles:
+              - name: romm
+                login: true
+                passwordSecret:
+                  name: romm-basic-auth
+          superuserSecret:
+            name: *name
+          bootstrap:
+            initdb:
+              database: romm
+              owner: romm
+              secret:
+                name: romm-basic-auth
+          monitoring:
+            enablePodMonitor: "${MONITORING_PROMETHEUS}"
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 1Gi
+          plugins:
+            - name: barman-cloud.cloudnative-pg.io
+              isWALArchiver: true
+              parameters:
+                barmanObjectName: *name
+          externalClusters:
+            - name: *name
+              plugin:
+                name: barman-cloud.cloudnative-pg.io
+                parameters:
+                  barmanObjectName: *name
+                  serverName: *name
+      - apiVersion: postgresql.cnpg.io/v1
+        kind: ScheduledBackup
+        metadata:
+          name: *name
+          namespace: *namespace
+        spec:
+          schedule: "0 40 05 * * *"
+          immediate: true
+          backupOwnerReference: self
+          method: plugin
+          pluginConfiguration:
+            name: barman-cloud.cloudnative-pg.io
+          cluster:
+            name: *name
+      - apiVersion: cilium.io/v2
+        kind: CiliumNetworkPolicy
+        metadata:
+          name: *name
+          namespace: *namespace
+        spec:
+          endpointSelector:
+            matchLabels:
+              cnpg.io/cluster: *name
+          ingress:
+            - fromEndpoints:
+                - matchLabels:
+                    k8s:cnpg.io/cluster: *name
+                - matchLabels:
+                    k8s:cnpg.io/jobRole: import
+                    k8s:app.kubernetes.io/name: postgresql
+                    k8s:app.kubernetes.io/component: database
+                    k8s:app.kubernetes.io/managed-by: cloudnative-pg
+                - matchLabels:
+                    k8s:io.kubernetes.pod.namespace: romm
+                    k8s:app.kubernetes.io/controller: romm
+              toPorts:
+                - ports:
+                    - port: "5432"
+                      protocol: TCP
+            - fromEndpoints:
+                - matchLabels:
+                    k8s:io.kubernetes.pod.namespace: cloudnative-pg
+                    k8s:app.kubernetes.io/name: cloudnative-pg
+                - matchLabels:
+                    k8s:cnpg.io/cluster: *name
+              toPorts:
+                - ports:
+                    - port: "8000"
+                      protocol: TCP
+            - fromEndpoints:
+                - matchLabels:
+                    k8s:io.kubernetes.pod.namespace: prometheus
+                    k8s:app.kubernetes.io/name: prometheus
+              toPorts:
+                - ports:
+                    - port: "9187"
+                      protocol: TCP
+          egress:
+            - toEndpoints:
+                - matchLabels:
+                    k8s:cnpg.io/cluster: *name
+              toPorts:
+                - ports:
+                    - port: "5432"
+                      protocol: TCP
+                    - port: "8000"
+                      protocol: TCP
+            - toEntities:
+                - kube-apiserver
+              toPorts:
+                - ports:
+                    - port: "6443"
+                      protocol: TCP
+            - toEndpoints:
+                - matchLabels:
+                    k8s:io.kubernetes.pod.namespace: kube-system
+                    k8s:k8s-app: kube-dns
+              toPorts:
+                - ports:
+                    - port: "53"
+                      protocol: ANY
+                  rules:
+                    dns:
+                      - matchName: "s3.${SECRET_DEFAULT_DOMAIN}"
+                      - matchName: romm-postgres-rw.romm.svc.cluster.local
+            - toFQDNs:
+                - matchName: "s3.${SECRET_DEFAULT_DOMAIN}"
+              toPorts:
+                - ports:
+                    - port: "443"
+                      protocol: TCP
