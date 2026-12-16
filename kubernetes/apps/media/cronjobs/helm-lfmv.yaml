@@ -51,7 +51,7 @@ spec:
           lfmv:
             image:
               repository: ghcr.io/davralin/lfmv
-              tag: 2026.12.07@sha256:248ec4bad75d1cd0f13af246c09a1070da07d15285fe8415ef7ad01aaff272c1
+              tag: 2026.12.15@sha256:ad0ad807a689e6786c17fbf1fad3c887f506b09bc05e9cda519ced52ad309e94
             env:
               LIDARR_URL: "http://lidarr:8686"
               LIDARR_API_KEY: "${SECRET_LIDARR_API_KEY}"
