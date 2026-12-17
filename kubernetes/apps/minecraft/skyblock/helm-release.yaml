@@ -124,7 +124,7 @@ spec:
             value: https://github.com/BentoBoxWorld/Level/releases/download/2.32.0/Level-2.32.0.jar
           - name: CHALLENGES_URL
             # renovate: datasource=github-releases depName=BentoBoxWorld/Challenges
-            value: https://github.com/BentoBoxWorld/Challenges/releases/download/1.8.1/Challenges-1.8.1.jar
+            value: https://github.com/BentoBoxWorld/Challenges/releases/download/1.9.0/Challenges-1.9.0.jar
         volumeMounts:
           - name: datadir
             mountPath: /data
