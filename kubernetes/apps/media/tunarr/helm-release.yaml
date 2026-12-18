@@ -49,7 +49,7 @@ spec:
           tunarr:
             image:
               repository: ghcr.io/chrisbenincasa/tunarr
-              tag: 2026.12.0@sha256:8072c205234c0c383e50ddbf856c14f7738db7cbc0e18c6ec5abfeb6deeed817
+              tag: 2026.12.1@sha256:d6e1db1ca5c560d30c76539acd5a39da75f40ebb5729c23fd9a53deab25af8bf
             env:
               TZ: "${TIMEZONE}"
               HOME: /tmp
