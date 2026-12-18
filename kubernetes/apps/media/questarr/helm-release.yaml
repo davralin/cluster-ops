@@ -50,7 +50,7 @@ spec:
           1-prepare-log:
             image:
               repository: ghcr.io/doezer/questarr
-              tag: v1.7.1@sha256:503af612f9eba796707585bdf83b7db1d65a53a95d325bb44f5c31e47150624e
+              tag: v1.7.2@sha256:17a733e62640075fec9e53806b82fcb21b0fd3b02383cdd8e7e800e760a96be8
             command: ["/bin/sh", "-ec"]
             args: ["touch /logs/server.log"]
             securityContext:
@@ -63,7 +63,7 @@ spec:
           questarr:
             image:
               repository: ghcr.io/doezer/questarr
-              tag: v1.7.1@sha256:503af612f9eba796707585bdf83b7db1d65a53a95d325bb44f5c31e47150624e
+              tag: v1.7.2@sha256:17a733e62640075fec9e53806b82fcb21b0fd3b02383cdd8e7e800e760a96be8
             # The image entrypoint requires root to adjust ownership, so start the
             # app directly as the restricted user.
             command: ["node"]
