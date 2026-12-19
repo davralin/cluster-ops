@@ -3,7 +3,7 @@ name: adsb
 
 services:
   ultrafeeder:
-    image: ghcr.io/sdr-enthusiasts/docker-adsb-ultrafeeder:latest@sha256:9a519e34cb0d77418a37acf9dbc742d0ad8d314ff843e90c1ace3440d7a15b93
+    image: ghcr.io/sdr-enthusiasts/docker-adsb-ultrafeeder:latest@sha256:b49daf7895105a976c7d87167b59852c344130832c5cd641c9e858a270fcb933
     hostname: ultrafeeder
     ports:
       - "{{ adsb_compose_ip_binding_ultrafeeder_web }}:80"
@@ -38,7 +38,7 @@ services:
       CLIENTKEY: "{{ adsb_compose_adsbhub_clientkey }}"
     restart: always
   planefinder:
-    image: ghcr.io/sdr-enthusiasts/docker-planefinder:latest@sha256:dcc296c7c588c3c2bd1ab214f0bd4ad35a0a514f0c4531cdbf279a9ae94cf212
+    image: ghcr.io/sdr-enthusiasts/docker-planefinder:latest@sha256:468b79540596b63547b42f735a136f3c7d8344196a7f6ae119981be103eeee67
     environment:
       TZ: "{{ adsb_compose_tz }}"
       BEASTHOST: "{{ adsb_compose_beasthost }}"

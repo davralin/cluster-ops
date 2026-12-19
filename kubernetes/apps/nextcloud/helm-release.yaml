@@ -61,7 +61,7 @@ spec:
           1-occ-upgrade:
             image:
               repository: docker.io/library/nextcloud
-              tag: 35.0.4-apache@sha256:044e69b7758f478c7498e4a584e3c9e1c852f7a64d337e57613d79642cf81a50
+              tag: 35.0.4-apache@sha256:5595ae2387a168ecb18f68deb26bd6d18da38e10da689a1b229cc74a231a40cc
             command: ["/usr/bin/su"]
             args: ["www-data", "-s", "/bin/bash", "-c", "/var/www/html/occ upgrade"]
             env:
@@ -89,7 +89,7 @@ spec:
           2-disable-maintenance-mode:
             image:
               repository: docker.io/library/nextcloud
-              tag: 35.0.4-apache@sha256:044e69b7758f478c7498e4a584e3c9e1c852f7a64d337e57613d79642cf81a50
+              tag: 35.0.4-apache@sha256:5595ae2387a168ecb18f68deb26bd6d18da38e10da689a1b229cc74a231a40cc
             command: ["/usr/bin/su"]
             args: ["www-data", "-s", "/bin/bash", "-c", "/var/www/html/occ maintenance:mode --off"]
             env:
@@ -117,7 +117,7 @@ spec:
           3-occ-app-upgrade:
             image:
               repository: docker.io/library/nextcloud
-              tag: 35.0.4-apache@sha256:044e69b7758f478c7498e4a584e3c9e1c852f7a64d337e57613d79642cf81a50
+              tag: 35.0.4-apache@sha256:5595ae2387a168ecb18f68deb26bd6d18da38e10da689a1b229cc74a231a40cc
             command: ["/usr/bin/su"]
             args: ["www-data", "-s", "/bin/bash", "-c", "/var/www/html/occ app:update --all"]
             env:
@@ -146,7 +146,7 @@ spec:
           nextcloud:
             image:
               repository: docker.io/library/nextcloud
-              tag: 35.0.4-apache@sha256:044e69b7758f478c7498e4a584e3c9e1c852f7a64d337e57613d79642cf81a50
+              tag: 35.0.4-apache@sha256:5595ae2387a168ecb18f68deb26bd6d18da38e10da689a1b229cc74a231a40cc
             env:
               TZ: "${TIMEZONE}"
               REDIS_HOST: "nextcloud-valkey.nextcloud.svc.cluster.local"
@@ -202,7 +202,7 @@ spec:
           nextcloud-cron:
             image:
               repository: docker.io/library/nextcloud
-              tag: 35.0.4-apache@sha256:044e69b7758f478c7498e4a584e3c9e1c852f7a64d337e57613d79642cf81a50
+              tag: 35.0.4-apache@sha256:5595ae2387a168ecb18f68deb26bd6d18da38e10da689a1b229cc74a231a40cc
             command: ["/cron.sh"]
             env:
               TZ: "${TIMEZONE}"
