@@ -11,10 +11,22 @@
     state: directory
   become: true
 
+- name: Ensure path to Immich server cache
+  ansible.builtin.file:
+    path: "{{ immich_compose_path }}/cache"
+    state: directory
+    owner: root
+    group: root
+    mode: "0755"
+  become: true
+
 - name: Copy template-file
   ansible.builtin.template:
     src: docker-compose.yml
     dest: "{{ immich_compose_path }}/docker-compose.yml"
+    owner: root
+    group: root
+    mode: "0600"
   become: true
   notify:
     - Restart immich

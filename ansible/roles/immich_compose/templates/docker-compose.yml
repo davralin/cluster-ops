@@ -7,6 +7,7 @@ services:
     volumes:
       - ${EXTERNAL_PATH}:/usr/src/app/external:ro
       - ${UPLOAD_LOCATION}:/data
+      - {{ immich_compose_path }}/cache:/cache
       - /etc/localtime:/etc/localtime:ro
     env_file:
       - .env
@@ -52,6 +53,8 @@ services:
     container_name: immich_folder_album_creator
     image: ghcr.io/salvoxia/immich-folder-album-creator:{{ immich_compose_folder_album_creator_version }}
     restart: unless-stopped
+    volumes:
+      - ${EXTERNAL_PATH}:/usr/src/app/external:ro
     environment:
       API_URL: http://immich_server:2283/api
       API_KEY: "{{ immich_compose_folder_album_creator_api_key }}"
