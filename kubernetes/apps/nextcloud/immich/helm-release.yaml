@@ -34,7 +34,7 @@ spec:
           main:
             image:
               # renovate: datasource=github-releases depName=immich-app/immich
-              tag: v3.4.3
+              tag: v4.0.0
             env:
               DB_PASSWORD:
                 valueFrom:
@@ -138,6 +138,12 @@ spec:
             timeoutSeconds: 1
             failureThreshold: 60
       persistence:
+        cache:
+          enabled: true
+          type: persistentVolumeClaim
+          size: 10Gi
+          accessMode: ReadWriteOnce
+          storageClass: "${STORAGE_READWRITEONCE}"
         external:
           enabled: true
           existingClaim: nextcloud
