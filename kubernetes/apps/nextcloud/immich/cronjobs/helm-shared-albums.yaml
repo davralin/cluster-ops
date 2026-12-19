@@ -56,7 +56,7 @@ spec:
                   name: immich-shared-secret
             image:
               repository: ghcr.io/salvoxia/immich-folder-album-creator
-              tag: 2.1.0@sha256:94516f1ad47d1b66b0bf2b996742fa12d13d5c03b67b4aa7abacb9ff195d7c0b
+              tag: 3.0.0@sha256:f8b34fb61a773ed6d8e5c64dcdcfeaed7bad4f0efa2eaa993a83c65705186800
             command: ["/script/immich_auto_album.sh"]
             env:
               TZ: "${TIMEZONE}"
