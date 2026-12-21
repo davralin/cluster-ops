@@ -40,7 +40,7 @@ spec:
         spec:
           ee_images:
             - name: personal-awx-ee
-              image: ghcr.io/davralin/awx-ee:2.22.1@sha256:d7f0d0c8c0511c0802b874bbf8be0aed3f454e12d29b87f3d18d9ef03dd3ad13
+              image: ghcr.io/davralin/awx-ee:2.22.1@sha256:52f004ca65dcf854401c31479f1cd5ccbbe891f3a01fb80514d44cd951c3c017
           extra_settings:
             - setting: TOWER_URL_BASE
               value: '"https://awx.${SECRET_PRIVATE_DOMAIN}"'
