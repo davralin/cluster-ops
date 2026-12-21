@@ -69,19 +69,6 @@ spec:
       - apiVersion: monitoring.coreos.com/v1
         kind: Probe
         metadata:
-          name: proxmox
-          namespace: blackbox-exporter
-        spec:
-          module: http_2xx_insecure
-          prober:
-            url: "${BLACKBOX_EXPORTER_URL}"
-          targets:
-            staticConfig:
-              static:
-                - "https://proxmox.${SECRET_DEFAULT_DOMAIN}:8006"
-      - apiVersion: monitoring.coreos.com/v1
-        kind: Probe
-        metadata:
           name: dnsmonitoring
           namespace: blackbox-exporter
         spec:
