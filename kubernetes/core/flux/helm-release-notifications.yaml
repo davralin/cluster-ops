@@ -60,6 +60,8 @@ spec:
               name: "*"
             - kind: Kustomization
               name: "*"
+            - kind: FluxInstance
+              name: "*"
             - kind: OCIRepository
               name: "*"
           exclusionList:
@@ -112,3 +114,18 @@ spec:
                   - notification-controller
           podMetricsEndpoints:
             - port: http-prom
+      - apiVersion: monitoring.coreos.com/v1
+        kind: PodMonitor
+        metadata:
+          name: flux-operator
+          namespace: flux-system
+        spec:
+          namespaceSelector:
+            matchNames:
+              - flux-system
+          selector:
+            matchLabels:
+              app.kubernetes.io/name: flux-operator
+              app.kubernetes.io/instance: flux-operator
+          podMetricsEndpoints:
+            - port: http-metrics
