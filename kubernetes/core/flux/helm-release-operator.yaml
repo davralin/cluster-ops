@@ -1,0 +1,31 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: flux-operator
+  namespace: flux-system
+spec:
+  interval: 30m
+  releaseName: flux-operator
+  driftDetection:
+    mode: enabled
+  chartRef:
+    kind: OCIRepository
+    name: flux-operator
+    namespace: flux-system
+  targetNamespace: flux-system
+  install:
+    createNamespace: true
+    crds: CreateReplace
+    remediation:
+      retries: 10
+  upgrade:
+    crds: CreateReplace
+    cleanupOnFail: true
+    remediation:
+      retries: 10
+  values:
+    web:
+      enabled: false
+    serviceMonitor:
+      create: false
