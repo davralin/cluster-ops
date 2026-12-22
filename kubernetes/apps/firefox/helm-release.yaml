@@ -47,7 +47,7 @@ spec:
           firefox:
             image:
               repository: ghcr.io/jlesage/firefox
-              tag: v26.11.3@sha256:c1f2a060722946329871aa2811bd0a56a97de3d5ea149089dd5a823f0800ce65
+              tag: v26.12.1@sha256:2fbfb5995c7d01d6e837083ff905c93e2e64f26ca530a3efcc3704c1b8a95a1b
             env:
               TZ: "${TIMEZONE}"
               USER_ID: 1000
