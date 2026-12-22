@@ -48,7 +48,7 @@ spec:
           pinchflat:
             image:
               repository: ghcr.io/thebadfella/pinchflat-ngx
-              tag: 2026.12.0@sha256:1f4d907c933999f02c4c68d8ab99131a9c8e4a95a546a464fbf05f94402fb4ce
+              tag: 2026.12.1@sha256:173086af1891a95eedc2b3422f3111c633b84a4086b3cdc2795a9be05631afc1
             env:
               TZ: "${TIMEZONE}"
               TZ_DATA_DIR: /tmp/elixir_tz_data
