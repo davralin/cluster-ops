@@ -49,7 +49,7 @@ spec:
           nametag:
             image:
               repository: ghcr.io/mattogodoy/nametag
-              tag: 0.69.0@sha256:d54f529e0416a038a2fdd958f9301cdb21b2bcb4caf182e5e95d03389018addd
+              tag: 0.70.0@sha256:59e05df23686a7b38e76b0002aae077afa7031f18973620ac86c50297ef6371b
             env:
               DB_HOST: nametag-postgres-rw.nametag.svc.cluster.local.
               DB_PORT: "5432"
