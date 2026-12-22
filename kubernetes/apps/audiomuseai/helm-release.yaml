@@ -52,7 +52,7 @@ spec:
           audiomuseai:
             image:
               repository: ghcr.io/neptunehub/audiomuse-ai
-              tag: 3.8.3@sha256:5e0a0fb254e6966799d2cac12aeb1e2a2122ab497946db4d7bfc5bc5517b5d47
+              tag: 3.8.4@sha256:567ee9eef893c5fe1a3b9a56de1de117d7b50a4c767f55448d609cbfacaac2e4
             env:
               SERVICE_TYPE: "flask"
               TZ: "${TIMEZONE}"
@@ -118,7 +118,7 @@ spec:
           worker:
             image:
               repository: ghcr.io/neptunehub/audiomuse-ai
-              tag: 3.8.3@sha256:5e0a0fb254e6966799d2cac12aeb1e2a2122ab497946db4d7bfc5bc5517b5d47
+              tag: 3.8.4@sha256:567ee9eef893c5fe1a3b9a56de1de117d7b50a4c767f55448d609cbfacaac2e4
             env:
               SERVICE_TYPE: "worker"
               TZ: "${TIMEZONE}"
