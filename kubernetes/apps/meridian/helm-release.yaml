@@ -46,7 +46,7 @@ spec:
           meridian:
             image:
               repository: ghcr.io/rynfar/meridian
-              tag: 1.99.0@sha256:cc6036cf461b0f65434da44861450b26f8112e485b6d108f68cd43958193f6a9
+              tag: 1.100.0@sha256:48bde736360e29fc23f2a06dc3abf8309ca73e024a24c061a6f403fb4a97767e
             env:
               TZ: "${TIMEZONE}"
               MERIDIAN_HOST: "0.0.0.0"
