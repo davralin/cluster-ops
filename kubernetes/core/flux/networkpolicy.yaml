@@ -228,6 +228,10 @@ spec:
               app: kustomize-controller
         - podSelector:
             matchLabels:
+              app.kubernetes.io/name: tofu-controller
+              app.kubernetes.io/instance: tofu-controller
+        - podSelector:
+            matchLabels:
               app: source-controller
       ports:
         - port: 9090
@@ -311,6 +315,10 @@ spec:
         - podSelector:
             matchLabels:
               app: kustomize-controller
+        - podSelector:
+            matchLabels:
+              app.kubernetes.io/name: tofu-controller
+              app.kubernetes.io/instance: tofu-controller
       ports:
         - port: 9090
     - from:
