@@ -97,6 +97,7 @@ Every namespace has a default-deny network policy. Ingress and egress are explic
 | [LiteLLM](https://litellm.ai/) | OpenAI-compatible LLM proxy (GitHub Copilot gateway) |
 | [Meridian](https://github.com/rynfar/meridian) | Claude API proxy for local agent clients |
 | [SearXNG](https://searxng.org/) | Privacy-respecting metasearch engine |
+| [Spond MCP](https://github.com/Starefossen/spond-no-match-mcp) | Internal Spond MCP service for Hermes |
 
 ### Home & Infrastructure
 | Service | Purpose |

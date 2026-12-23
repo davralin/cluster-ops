@@ -1,0 +1,166 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &name spond-mcp
+  namespace: flux-system
+spec:
+  interval: 30m
+  chart:
+    spec:
+      chart: app-template
+      version: 5.4.0
+      sourceRef:
+        kind: HelmRepository
+        name: bjw-s-charts
+        namespace: flux-system
+      interval: 30m
+  driftDetection:
+    mode: enabled
+  targetNamespace: &namespace spond-mcp
+  install:
+    createNamespace: true
+    remediation:
+      retries: 10
+  upgrade:
+    remediation:
+      retries: 10
+  values:
+    fullnameOverride: *name
+    global:
+      createDefaultServiceAccount: false
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsUser: 1001
+        runAsGroup: 1001
+        fsGroup: 1001
+        fsGroupChangePolicy: OnRootMismatch
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+    controllers:
+      spond-mcp:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        containers:
+          app:
+            image:
+              repository: ghcr.io/davralin/spond-no-match-mcp
+              tag: main@sha256:1aa61bac4dfb6463e3d518ff072fddcf145f555c52176b01d4a5b3f1f30c6d4e
+            env:
+              MCP_CALLERS_DIR: /callers
+              SPOND_USERNAME:
+                valueFrom:
+                  secretKeyRef:
+                    name: spond-mcp-credentials
+                    key: SPOND_USERNAME
+              SPOND_PASSWORD:
+                valueFrom:
+                  secretKeyRef:
+                    name: spond-mcp-credentials
+                    key: SPOND_PASSWORD
+            probes:
+              liveness: &healthProbe
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /health
+                    port: &port 8080
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 3
+              readiness:
+                <<: *healthProbe
+                spec:
+                  httpGet:
+                    path: /health
+                    port: *port
+                  periodSeconds: 15
+                  timeoutSeconds: 5
+                  failureThreshold: 3
+              startup:
+                <<: *healthProbe
+                spec:
+                  httpGet:
+                    path: /health
+                    port: *port
+                  periodSeconds: 10
+                  timeoutSeconds: 5
+                  failureThreshold: 30
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
+            resources:
+              requests:
+                cpu: 25m
+                memory: 64Mi
+              limits:
+                memory: 256Mi
+    service:
+      app:
+        controller: *name
+        primary: true
+        ports:
+          http:
+            port: *port
+    persistence:
+      read-callers:
+        enabled: true
+        type: secret
+        name: spond-mcp-credentials
+        items:
+          - key: hermes-read
+            path: hermes
+        globalMounts:
+          - path: /callers/read
+            readOnly: true
+      write-callers:
+        enabled: true
+        type: secret
+        name: spond-mcp-credentials
+        items:
+          - key: hermes-write
+            path: hermes
+        globalMounts:
+          - path: /callers/write
+            readOnly: true
+    networkpolicies:
+      spond-mcp:
+        enabled: true
+        type: cilium
+        controller: *name
+        ingress:
+          - fromEndpoints:
+              - matchLabels:
+                  k8s:io.kubernetes.pod.namespace: hermes-agent
+                  k8s:app.kubernetes.io/controller: hermes-agent
+            toPorts:
+              - ports:
+                  - port: "8080"
+                    protocol: TCP
+        egress:
+          - toEndpoints:
+              - matchLabels:
+                  k8s:io.kubernetes.pod.namespace: kube-system
+                  k8s:k8s-app: kube-dns
+            toPorts:
+              - ports:
+                  - port: "53"
+                    protocol: UDP
+                  - port: "53"
+                    protocol: TCP
+                rules:
+                  dns:
+                    - matchName: api.spond.com
+          - toFQDNs:
+              - matchName: api.spond.com
+            toPorts:
+              - ports:
+                  - port: "443"
+                    protocol: TCP

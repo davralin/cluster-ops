@@ -242,6 +242,18 @@ spec:
             - to:
                 - namespaceSelector:
                     matchLabels:
+                      kubernetes.io/metadata.name: spond-mcp
+                  podSelector:
+                    matchLabels:
+                      app.kubernetes.io/controller: spond-mcp
+                      app.kubernetes.io/instance: spond-mcp-spond-mcp
+                      app.kubernetes.io/name: spond-mcp-spond-mcp
+              ports:
+                - port: 8080
+                  protocol: TCP
+            - to:
+                - namespaceSelector:
+                    matchLabels:
                       kubernetes.io/metadata.name: browserless
                   podSelector:
                     matchLabels:
@@ -367,6 +379,16 @@ spec:
               matchLabels:
                 app.kubernetes.io/controller: *name
             egress:
+              - toEndpoints:
+                  - matchLabels:
+                      k8s:io.kubernetes.pod.namespace: spond-mcp
+                      k8s:app.kubernetes.io/controller: spond-mcp
+                      k8s:app.kubernetes.io/instance: spond-mcp-spond-mcp
+                      k8s:app.kubernetes.io/name: spond-mcp-spond-mcp
+                toPorts:
+                  - ports:
+                      - port: "8080"
+                        protocol: TCP
               - toEntities:
                   - kube-apiserver
                 toPorts:
