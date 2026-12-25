@@ -49,8 +49,8 @@ spec:
         containers:
           spotify-navidrome-sync:
             image:
-              repository: ghcr.io/davralin/spotify-navidrome-sync
-              tag: 2026.12.21@sha256:7340b83bdc49cf151d9f5df7ab3be31ec6230fdc009bc3d5bd11595a4719273b
+              repository: ghcr.io/davralin-hermes/spotify-navidrome-sync
+              tag: 2026.12.25@sha256:1b307918a0aadc877bdfd05c9d34ea331e47af0bf318596d8a9c7a54c2e0b382
             args:
               - /config/config.yaml
             env:

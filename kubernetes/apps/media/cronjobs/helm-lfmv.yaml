@@ -50,8 +50,8 @@ spec:
         containers:
           lfmv:
             image:
-              repository: ghcr.io/davralin/lfmv
-              tag: 2026.12.21@sha256:ce809a6e332f9312fc38fed59effc1df8947d24ffe4cc0ba3de83ab9d8d3c8ca
+              repository: ghcr.io/davralin-hermes/lfmv
+              tag: 2026.12.25@sha256:2dddb90b13e87b68df95c1a0cba993e3cdf2e1bb56766b52298096f6937cf7b3
             env:
               LIDARR_URL: "http://lidarr:8686"
               LIDARR_API_KEY: "${SECRET_LIDARR_API_KEY}"
