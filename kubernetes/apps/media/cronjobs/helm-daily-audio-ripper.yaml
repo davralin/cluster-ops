@@ -50,7 +50,7 @@ spec:
           daily-audio-ripper:
             image:
               repository: ghcr.io/davralin/ripbox
-              tag: 2026.12.16@sha256:52eb5a3cfdb0cf2712c43a0445d7226f3880e71d9711217fee83fca6c33bdd4e
+              tag: 2026.12.25@sha256:9b88376bc0fa3bc2bc43e45fd66f9cb023fedc951d54dc891fa55772e6d3e75d
             command: ['/media/audioripper.sh']
             securityContext:
               allowPrivilegeEscalation: false
