@@ -50,8 +50,8 @@ spec:
         containers:
           gig-scout:
             image:
-              repository: ghcr.io/davralin/navidrome-gig-scout
-              tag: 2026.12.21@sha256:205c6c87bab7faadff69600cd77508983eda92d83bd9c69e32e7a5a3844da055
+              repository: ghcr.io/davralin-hermes/navidrome-gig-scout
+              tag: 2026.12.25@sha256:7b7dcb74307254ad6b42e4a822f13fb5ae464225ca08563c207ede6f6b6262a8
             env:
               NAVIDROME_URL: "http://navidrome.media.svc.cluster.local:4533"
               NAVIDROME_USER:

@@ -48,8 +48,8 @@ spec:
         containers:
           receiver:
             image:
-              repository: ghcr.io/davralin/alertmanager-dashboard-receiver
-              tag: 2026.12.21@sha256:6581b4cac5e54eb8f64fdb618507af1c7490d010795f5da430fe0bdda1b784c5
+              repository: ghcr.io/davralin-hermes/alertmanager-dashboard-receiver
+              tag: 2026.12.25@sha256:f124bec8e9918ed4399fdf00b600566f1157cd957600daf9ce8e53155ef690ec
             env:
               LISTEN_ADDR: ":8080"
               VALKEY_ADDR: "alertmanager-dashboard-valkey:6379"
@@ -93,8 +93,8 @@ spec:
         containers:
           dashboard:
             image:
-              repository: ghcr.io/davralin/alertmanager-dashboard-dashboard
-              tag: 2026.12.21@sha256:c9c1054e22094b654e58eb924f77abfe569246d86aa48ab6c0d729c85cc1a490
+              repository: ghcr.io/davralin-hermes/alertmanager-dashboard-dashboard
+              tag: 2026.12.25@sha256:2f76af0843e7c99ec999076dae30f23c9de0afe9c096120395c330ede03de3c8
             env:
               LISTEN_ADDR: ":8080"
               VALKEY_ADDR: "alertmanager-dashboard-valkey:6379"
