@@ -26,7 +26,7 @@ spec:
     remediation:
       retries: 10
   dependsOn:
-    - name: audiomuseai-postgres-v18
+    - name: audiomuseai-postgres
       namespace: flux-system
     - name: audiomuseai-valkey
       namespace: flux-system
@@ -68,7 +68,7 @@ spec:
                   secretKeyRef:
                     name: audiomuseai-config
                     key: NAVIDROME_PASSWORD
-              POSTGRES_HOST: "audiomuseai-postgres-v18-rw.audiomuseai.svc.cluster.local"
+              POSTGRES_HOST: "audiomuseai-postgres-rw.audiomuseai.svc.cluster.local"
               POSTGRES_PORT: "5432"
               POSTGRES_DB: "audiomuseai"
               POSTGRES_USER:
@@ -136,7 +136,7 @@ spec:
                     key: NAVIDROME_PASSWORD
               # Needs to be a writable directory for some python-compiling or something.
               NUMBA_CACHE_DIR: /tmp
-              POSTGRES_HOST: "audiomuseai-postgres-v18-rw.audiomuseai.svc.cluster.local"
+              POSTGRES_HOST: "audiomuseai-postgres-rw.audiomuseai.svc.cluster.local"
               POSTGRES_PORT: "5432"
               POSTGRES_DB: "audiomuseai"
               POSTGRES_USER:
@@ -258,7 +258,7 @@ spec:
             - to:
                 - podSelector:
                     matchLabels:
-                      cnpg.io/cluster: audiomuseai-postgres-v18
+                      cnpg.io/cluster: audiomuseai-postgres
                       cnpg.io/instanceRole: primary
               ports:
                 - port: 5432
@@ -316,7 +316,7 @@ spec:
             - to:
                 - podSelector:
                     matchLabels:
-                      cnpg.io/cluster: audiomuseai-postgres-v18
+                      cnpg.io/cluster: audiomuseai-postgres
                       cnpg.io/instanceRole: primary
               ports:
                 - port: 5432
