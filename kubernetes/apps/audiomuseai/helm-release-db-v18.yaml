@@ -170,6 +170,8 @@ spec:
                     k8s:app.kubernetes.io/component: database
                     k8s:app.kubernetes.io/managed-by: cloudnative-pg
                 - matchLabels:
+                    k8s:cnpg.io/cluster: audiomuseai-postgres
+                - matchLabels:
                     k8s:app.kubernetes.io/controller: audiomuseai
                     k8s:app.kubernetes.io/instance: audiomuseai-audiomuseai
                     k8s:app.kubernetes.io/name: audiomuseai-audiomuseai
