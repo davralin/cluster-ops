@@ -174,7 +174,7 @@ spec:
             - to:
                 - podSelector:
                     matchLabels:
-                      cnpg.io/cluster: invidious-postgres-v18
+                      cnpg.io/cluster: invidious-postgres
                       cnpg.io/instanceRole: primary
               ports:
                 - port: 5432
