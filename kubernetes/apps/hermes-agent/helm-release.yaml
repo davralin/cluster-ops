@@ -380,6 +380,16 @@ spec:
                       app.kubernetes.io/name: kubernetes-ingress
               ports:
                 - port: *port
+      kube-api:
+        type: cilium
+        controller: *name
+        egress:
+          - toEntities:
+              - kube-apiserver
+            toPorts:
+              - ports:
+                  - port: "6443"
+                    protocol: TCP
     rbac:
       roles:
         hermes-agent:
