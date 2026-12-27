@@ -90,22 +90,22 @@ spec:
             #  secret:
             #    name: audiomuseai-basic-auth
             # use this to recover a net-new cluster from a backup
-            #recovery:
-            #  source: *name
-            #  database: audiomuseai
-            #  owner: audiomuseai
-            #  secret:
-            #    name: audiomuseai-basic-auth
-            ## use this to 'migrate' from an existing cnpg cluster (e.g. "audiomuseai-postgres-v18") to the new cluster
-            initdb:
+            recovery:
+              source: *name
               database: audiomuseai
               owner: audiomuseai
-              import:
-                type: microservice
-                databases:
-                  - audiomuseai
-                source:
-                  externalCluster: audiomuseai-postgres-v18
+              secret:
+                name: audiomuseai-basic-auth
+            ## use this to 'migrate' from an existing cnpg cluster (e.g. "audiomuseai-postgres-v18") to the new cluster
+            #initdb:
+            #  database: audiomuseai
+            #  owner: audiomuseai
+            #  import:
+            #    type: microservice
+            #    databases:
+            #      - audiomuseai
+            #    source:
+            #      externalCluster: audiomuseai-postgres-v18
           monitoring:
             enablePodMonitor: "${MONITORING_PROMETHEUS}"
           resources:
@@ -128,15 +128,15 @@ spec:
                   barmanObjectName: *name
                   serverName: *name
             ## this represents an existing cnpg cluster to migrate from (e.g. upgrading from postgres v18 to postgres v19)
-            - name: audiomuseai-postgres-v18
-              connectionParameters:
-                host: audiomuseai-postgres-v18-rw
-                user: audiomuseai
-                dbname: audiomuseai
-                sslmode: require
-              password:
-                name: audiomuseai-basic-auth
-                key: password
+            #- name: audiomuseai-postgres-v18
+            #  connectionParameters:
+            #    host: audiomuseai-postgres-v18-rw
+            #    user: audiomuseai
+            #    dbname: audiomuseai
+            #    sslmode: require
+            #  password:
+            #    name: audiomuseai-basic-auth
+            #    key: password
       - apiVersion: postgresql.cnpg.io/v1
         kind: ScheduledBackup
         metadata:
@@ -209,13 +209,13 @@ spec:
                       protocol: TCP
                     - port: "8000"
                       protocol: TCP
-            - toEndpoints:
-                - matchLabels:
-                    k8s:cnpg.io/cluster: audiomuseai-postgres-v18
-              toPorts:
-                - ports:
-                    - port: "5432"
-                      protocol: TCP
+            #- toEndpoints:
+            #    - matchLabels:
+            #        k8s:cnpg.io/cluster: audiomuseai-postgres-v18
+            #  toPorts:
+            #    - ports:
+            #        - port: "5432"
+            #          protocol: TCP
             - toEntities:
               - kube-apiserver
               toPorts:
@@ -234,7 +234,7 @@ spec:
                       dns:
                         - matchName: "s3.${SECRET_DEFAULT_DOMAIN}"
                         - matchName: "audiomuseai-postgres-rw.audiomuseai.svc.cluster.local"
-                        - matchName: "audiomuseai-postgres-v18-rw.audiomuseai.svc.cluster.local"
+                        #- matchName: "audiomuseai-postgres-v18-rw.audiomuseai.svc.cluster.local"
             - toFQDNs:
                 - matchName: "s3.${SECRET_DEFAULT_DOMAIN}"
               toPorts:
