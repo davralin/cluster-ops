@@ -165,6 +165,8 @@ spec:
                 - matchLabels:
                     k8s:cnpg.io/cluster: *name
                 - matchLabels:
+                    k8s:cnpg.io/cluster: lubelogger-postgres
+                - matchLabels:
                     k8s:cnpg.io/jobRole: import
                     k8s:app.kubernetes.io/name: postgresql
                     k8s:app.kubernetes.io/component: database
@@ -223,6 +225,7 @@ spec:
                     dns:
                       - matchName: "s3.${SECRET_DEFAULT_DOMAIN}"
                       - matchName: "lubelogger-postgres-v18-rw.lubelogger.svc.cluster.local"
+                      - matchName: "lubelogger-postgres-rw.lubelogger.svc.cluster.local"
             - toFQDNs:
                 - matchName: "s3.${SECRET_DEFAULT_DOMAIN}"
               toPorts:

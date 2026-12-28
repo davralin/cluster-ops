@@ -26,7 +26,7 @@ spec:
     remediation:
       retries: 10
   dependsOn:
-    - name: lubelogger-postgres-v18
+    - name: lubelogger-postgres
       namespace: flux-system
   values:
     fullnameOverride: *name
@@ -53,7 +53,7 @@ spec:
               POSTGRES_CONNECTION:
                 valueFrom:
                   secretKeyRef:
-                    name: lubelogger-secrets
+                    name: lubelogger-postgres
                     key: POSTGRES_CONNECTION
             probes:
               liveness: &probes
@@ -142,7 +142,7 @@ spec:
             - to:
                 - podSelector:
                     matchLabels:
-                      cnpg.io/cluster: lubelogger-postgres-v18
+                      cnpg.io/cluster: lubelogger-postgres
               ports:
                 - port: 5432
                   protocol: TCP

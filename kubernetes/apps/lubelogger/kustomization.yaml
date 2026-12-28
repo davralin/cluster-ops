@@ -4,10 +4,10 @@ kind: Kustomization
 resources:
   - database-secret.yaml
   - helm-release-db-v18.yaml
+  - helm-release-db.yaml
   - helm-release.yaml
   - namespace.yaml
   - networkpolicy.yaml
   - probes.yaml
   - pvc.yaml
-  - secret.yaml
   - volsync.yaml
