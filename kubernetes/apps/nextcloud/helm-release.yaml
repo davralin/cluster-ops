@@ -6,7 +6,7 @@ metadata:
   namespace: flux-system
 spec:
   interval: 30m
-  timeout: 60m
+  #timeout: 60m
   chart:
     spec:
       chart: app-template
@@ -26,6 +26,9 @@ spec:
   upgrade:
     remediation:
       retries: 10
+  dependsOn:
+    - name: nextcloud-postgres
+      namespace: flux-system
   values:
     fullnameOverride: *name
     global:
@@ -73,7 +76,7 @@ spec:
               MAIL_FROM_ADDRESS: "cloud@${SECRET_DEFAULT_DOMAIN}"
               OVERWRITEPROTOCOL: "https"
               OVERWRITEHOST: "cloud.${SECRET_DEFAULT_DOMAIN}"
-              POSTGRES_HOST: "nextcloud-postgres-v18-rw.nextcloud.svc.cluster.local"
+              POSTGRES_HOST: "nextcloud-postgres-rw.nextcloud.svc.cluster.local"
               POSTGRES_DB: "nextcloud"
               POSTGRES_USER: "nextcloud"
             securityContext:
@@ -101,7 +104,7 @@ spec:
               MAIL_FROM_ADDRESS: "cloud@${SECRET_DEFAULT_DOMAIN}"
               OVERWRITEPROTOCOL: "https"
               OVERWRITEHOST: "cloud.${SECRET_DEFAULT_DOMAIN}"
-              POSTGRES_HOST: "nextcloud-postgres-v18-rw.nextcloud.svc.cluster.local"
+              POSTGRES_HOST: "nextcloud-postgres-rw.nextcloud.svc.cluster.local"
               POSTGRES_DB: "nextcloud"
               POSTGRES_USER: "nextcloud"
             securityContext:
@@ -129,7 +132,7 @@ spec:
               MAIL_FROM_ADDRESS: "cloud@${SECRET_DEFAULT_DOMAIN}"
               OVERWRITEPROTOCOL: "https"
               OVERWRITEHOST: "cloud.${SECRET_DEFAULT_DOMAIN}"
-              POSTGRES_HOST: "nextcloud-postgres-v18-rw.nextcloud.svc.cluster.local"
+              POSTGRES_HOST: "nextcloud-postgres-rw.nextcloud.svc.cluster.local"
               POSTGRES_DB: "nextcloud"
               POSTGRES_USER: "nextcloud"
             securityContext:
@@ -156,7 +159,7 @@ spec:
               MAIL_FROM_ADDRESS: "cloud@${SECRET_DEFAULT_DOMAIN}"
               OVERWRITEPROTOCOL: "https"
               OVERWRITEHOST: "cloud.${SECRET_DEFAULT_DOMAIN}"
-              POSTGRES_HOST: "nextcloud-postgres-v18-rw.nextcloud.svc.cluster.local"
+              POSTGRES_HOST: "nextcloud-postgres-rw.nextcloud.svc.cluster.local"
               POSTGRES_DB: "nextcloud"
               POSTGRES_USER: "nextcloud"
               POSTGRES_PASSWORD:
@@ -213,7 +216,7 @@ spec:
               MAIL_FROM_ADDRESS: "cloud@${SECRET_DEFAULT_DOMAIN}"
               OVERWRITEPROTOCOL: "https"
               OVERWRITEHOST: "cloud.${SECRET_DEFAULT_DOMAIN}"
-              POSTGRES_HOST: "nextcloud-postgres-v18-rw.nextcloud.svc.cluster.local"
+              POSTGRES_HOST: "nextcloud-postgres-rw.nextcloud.svc.cluster.local"
               POSTGRES_DB: "nextcloud"
               POSTGRES_USER: "nextcloud"
             probes:
@@ -300,7 +303,7 @@ spec:
             - to:
                 - podSelector:
                     matchLabels:
-                      cnpg.io/cluster: nextcloud-postgres-v18
+                      cnpg.io/cluster: nextcloud-postgres
                       cnpg.io/instanceRole: primary
               ports:
                 - port: 5432
