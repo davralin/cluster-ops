@@ -165,6 +165,8 @@ spec:
                 - matchLabels:
                     k8s:cnpg.io/cluster: *name
                 - matchLabels:
+                    k8s:cnpg.io/cluster: vaultwarden-postgres
+                - matchLabels:
                     k8s:cnpg.io/jobRole: import
                     k8s:app.kubernetes.io/name: postgresql
                     k8s:app.kubernetes.io/component: database
@@ -223,6 +225,7 @@ spec:
                     dns:
                       - matchName: "s3.${SECRET_DEFAULT_DOMAIN}"
                       - matchName: "vaultwarden-postgres-v18-rw.vaultwarden.svc.cluster.local"
+                      - matchName: "vaultwarden-postgres-rw.vaultwarden.svc.cluster.local"
             - toFQDNs:
                 - matchName: "s3.${SECRET_DEFAULT_DOMAIN}"
               toPorts:
