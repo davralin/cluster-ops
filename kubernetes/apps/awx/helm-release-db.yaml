@@ -90,22 +90,22 @@ spec:
             #  secret:
             #    name: awx-basic-auth
             # use this to recover a net-new cluster from a backup
-            #recovery:
-            #  source: *name
-            #  database: awx
-            #  owner: awx
-            #  secret:
-            #    name: awx-basic-auth
-            ## use this to 'migrate' from an existing cnpg cluster (e.g. "awx-postgres-v18") to the new cluster
-            initdb:
+            recovery:
+              source: *name
               database: awx
               owner: awx
-              import:
-                type: microservice
-                databases:
-                  - awx
-                source:
-                  externalCluster: awx-postgres-v18
+              secret:
+                name: awx-basic-auth
+            ## use this to 'migrate' from an existing cnpg cluster (e.g. "awx-postgres-v18") to the new cluster
+            #initdb:
+            #  database: awx
+            #  owner: awx
+            #  import:
+            #    type: microservice
+            #    databases:
+            #      - awx
+            #    source:
+            #      externalCluster: awx-postgres-v18
           monitoring:
             enablePodMonitor: "${MONITORING_PROMETHEUS}"
           resources:
@@ -128,15 +128,15 @@ spec:
                   barmanObjectName: *name
                   serverName: *name
             ## this represents an existing cnpg cluster to migrate from (e.g. upgrading from postgres v18 to postgres v19)
-            - name: awx-postgres-v18
-              connectionParameters:
-                host: awx-postgres-v18-rw
-                user: awx
-                dbname: awx
-                sslmode: require
-              password:
-                name: awx-basic-auth
-                key: password
+            #- name: awx-postgres-v18
+            #  connectionParameters:
+            #    host: awx-postgres-v18-rw
+            #    user: awx
+            #    dbname: awx
+            #    sslmode: require
+            #  password:
+            #    name: awx-basic-auth
+            #    key: password
       - apiVersion: postgresql.cnpg.io/v1
         kind: ScheduledBackup
         metadata:
@@ -207,13 +207,13 @@ spec:
                       protocol: TCP
                     - port: "8000"
                       protocol: TCP
-            - toEndpoints:
-                - matchLabels:
-                    k8s:cnpg.io/cluster: awx-postgres-v18
-              toPorts:
-                - ports:
-                    - port: "5432"
-                      protocol: TCP
+            #- toEndpoints:
+            #    - matchLabels:
+            #        k8s:cnpg.io/cluster: awx-postgres-v18
+            #  toPorts:
+            #    - ports:
+            #        - port: "5432"
+            #          protocol: TCP
             - toEntities:
               - kube-apiserver
               toPorts:
@@ -232,7 +232,7 @@ spec:
                       dns:
                         - matchName: "s3.${SECRET_DEFAULT_DOMAIN}"
                         - matchName: "awx-postgres-rw.awx.svc.cluster.local"
-                        - matchName: "awx-postgres-v18-rw.awx.svc.cluster.local"
+                        #- matchName: "awx-postgres-v18-rw.awx.svc.cluster.local"
             - toFQDNs:
                 - matchName: "s3.${SECRET_DEFAULT_DOMAIN}"
               toPorts:
