@@ -71,7 +71,7 @@ spec:
               DATABASE_HOST: litellm-postgres-rw.litellm.svc.cluster.local
               DATABASE_PORT: "5432"
               DATABASE_NAME: litellm
-              REDIS_HOST: litellm-litellm-valkey.litellm.svc.cluster.local
+              REDIS_HOST: litellm-valkey.litellm.svc.cluster.local
               REDIS_PORT: "6379"
               DATABASE_USERNAME:
                 valueFrom:
