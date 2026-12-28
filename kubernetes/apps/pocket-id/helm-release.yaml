@@ -26,7 +26,7 @@ spec:
     remediation:
       retries: 10
   dependsOn:
-    - name: pocket-id-postgres-v18
+    - name: pocket-id-postgres
       namespace: flux-system
   values:
     fullnameOverride: *name
