@@ -88,6 +88,8 @@ spec:
                 - matchLabels:
                     k8s:cnpg.io/cluster: *name
                 - matchLabels:
+                    k8s:cnpg.io/cluster: paperless-ngx-postgres
+                - matchLabels:
                     k8s:cnpg.io/jobRole: import
                     k8s:app.kubernetes.io/name: postgresql
                     k8s:app.kubernetes.io/component: database
@@ -145,3 +147,4 @@ spec:
                   rules:
                     dns:
                       - matchName: "paperless-ngx-postgres-v18-rw.paperless-ngx.svc.cluster.local"
+                      - matchName: "paperless-ngx-postgres-rw.paperless-ngx.svc.cluster.local"
