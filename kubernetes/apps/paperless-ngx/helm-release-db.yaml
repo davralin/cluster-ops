@@ -61,11 +61,11 @@ spec:
             name: *name
           bootstrap:
             # use this to start a new cluster
-            #initdb:
-            #  database: paperless-ngx
-            #  owner: paperless-ngx
-            #  secret:
-            #    name: paperless-ngx-basic-auth
+            initdb:
+              database: paperless-ngx
+              owner: paperless-ngx
+              secret:
+                name: paperless-ngx-basic-auth
             # use this to recover a net-new cluster from a backup
             #recovery:
             #  source: *name
@@ -74,15 +74,15 @@ spec:
             #  secret:
             #    name: paperless-ngx-basic-auth
             ## use this to 'migrate' from an existing cnpg cluster (e.g. "paperless-ngx-postgres-v18") to the new cluster
-            initdb:
-              database: paperless-ngx
-              owner: paperless-ngx
-              import:
-                type: microservice
-                databases:
-                  - paperless-ngx
-                source:
-                  externalCluster: paperless-ngx-postgres-v18
+            #initdb:
+            #  database: paperless-ngx
+            #  owner: paperless-ngx
+            #  import:
+            #    type: microservice
+            #    databases:
+            #      - paperless-ngx
+            #    source:
+            #      externalCluster: paperless-ngx-postgres-v18
           monitoring:
             enablePodMonitor: "${MONITORING_PROMETHEUS}"
           resources:
@@ -91,17 +91,17 @@ spec:
               memory: "256Mi"
             limits:
               memory: "1Gi"
-          externalClusters:
-            ## this represents an existing cnpg cluster to migrate from (e.g. upgrading from postgres v18 to postgres v19)
-            - name: paperless-ngx-postgres-v18
-              connectionParameters:
-                host: paperless-ngx-postgres-v18-rw
-                user: paperless-ngx
-                dbname: paperless-ngx
-                sslmode: require
-              password:
-                name: paperless-ngx-basic-auth
-                key: password
+          #externalClusters:
+          #  ## this represents an existing cnpg cluster to migrate from (e.g. upgrading from postgres v18 to postgres v19)
+          #  - name: paperless-ngx-postgres-v18
+          #    connectionParameters:
+          #      host: paperless-ngx-postgres-v18-rw
+          #      user: paperless-ngx
+          #      dbname: paperless-ngx
+          #      sslmode: require
+          #    password:
+          #      name: paperless-ngx-basic-auth
+          #      key: password
       - apiVersion: cilium.io/v2
         kind: CiliumNetworkPolicy
         metadata:
@@ -121,7 +121,7 @@ spec:
                     k8s:app.kubernetes.io/component: database
                     k8s:app.kubernetes.io/managed-by: cloudnative-pg
                 - matchLabels:
-                    k8s:app.kubernetes.io/controller: server
+                    k8s:app.kubernetes.io/controller: paperless-ngx
                     k8s:app.kubernetes.io/instance: paperless-ngx-paperless-ngx
                     k8s:app.kubernetes.io/name: paperless-ngx-paperless-ngx
               toPorts:
@@ -156,13 +156,13 @@ spec:
                       protocol: TCP
                     - port: "8000"
                       protocol: TCP
-            - toEndpoints:
-                - matchLabels:
-                    k8s:cnpg.io/cluster: paperless-ngx-postgres-v18
-              toPorts:
-                - ports:
-                    - port: "5432"
-                      protocol: TCP
+            #- toEndpoints:
+            #    - matchLabels:
+            #        k8s:cnpg.io/cluster: paperless-ngx-postgres-v18
+            #  toPorts:
+            #    - ports:
+            #        - port: "5432"
+            #          protocol: TCP
             - toEntities:
               - kube-apiserver
               toPorts:
@@ -180,4 +180,4 @@ spec:
                   rules:
                       dns:
                         - matchName: "paperless-ngx-postgres-rw.paperless-ngx.svc.cluster.local"
-                        - matchName: "paperless-ngx-postgres-v18-rw.paperless-ngx.svc.cluster.local"
+                        #- matchName: "paperless-ngx-postgres-v18-rw.paperless-ngx.svc.cluster.local"
