@@ -53,7 +53,7 @@ spec:
           actual-firi-sync:
             image:
               repository: ghcr.io/davralin-hermes/actual-firi-sync
-              tag: 2026.12.26@sha256:43cdeb5230639c1a1b3f87bc8d5313e4c85fc416193265065954248737fc1068
+              tag: 2026.12.28@sha256:8037a1e36713d75da65695a222edd946d7258b5196675620ee6a28f3738f4fbb
             env:
               ACTUAL_SERVER_URL: http://actualbudget.actualbudget.svc.cluster.local:5006
               ACTUAL_ACCOUNT_NAME: Firi

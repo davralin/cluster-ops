@@ -51,7 +51,7 @@ spec:
           dawarich:
             image:
               repository: docker.io/freikin/dawarich
-              tag: 1.26.5@sha256:6432398a52e483930f6bdde02875ca8742e9be6973f9b65365f376fa2395c635
+              tag: 1.26.6@sha256:6e2e6211595dc6c093c89395292fc850206ad88b569bbeb85806679ff3817c18
             command: ["/usr/local/bin/web-entrypoint.sh"]
             args: ["bin/rails", "server", "-p", "3000", "-b", "::"]
             env: &env
@@ -138,7 +138,7 @@ spec:
           sidekiq:
             image:
               repository: docker.io/freikin/dawarich
-              tag: 1.26.5@sha256:6432398a52e483930f6bdde02875ca8742e9be6973f9b65365f376fa2395c635
+              tag: 1.26.6@sha256:6e2e6211595dc6c093c89395292fc850206ad88b569bbeb85806679ff3817c18
             command: ["/usr/local/bin/sidekiq-entrypoint.sh"]
             args: ["sidekiq"]
             env:

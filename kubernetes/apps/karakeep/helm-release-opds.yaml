@@ -46,7 +46,7 @@ spec:
           karakeep-opds:
             image:
               repository: ghcr.io/davralin-hermes/karakeep-opds
-              tag: "2026.12.25@sha256:b6d8dd1911e21de29f43a01c745b66661a9ba103de252307103e494114596294"
+              tag: "2026.12.28@sha256:ae90240d9c6d4b97b4eaf9191857de3aaa6b456fc379da65098ee1d03f8c7bfa"
             env:
               KARAKEEP_BASE_URL: http://karakeep.karakeep.svc.cluster.local:3000
               KARAKEEP_API_TOKEN:
