@@ -90,22 +90,22 @@ spec:
             #  secret:
             #    name: vaultwarden-basic-auth
             # use this to recover a net-new cluster from a backup
-            #recovery:
-            #  source: *name
-            #  database: vaultwarden
-            #  owner: vaultwarden
-            #  secret:
-            #    name: vaultwarden-basic-auth
-            ## use this to 'migrate' from an existing cnpg cluster (e.g. "vaultwarden-postgres-v18") to the new cluster
-            initdb:
+            recovery:
+              source: *name
               database: vaultwarden
               owner: vaultwarden
-              import:
-                type: microservice
-                databases:
-                  - vaultwarden
-                source:
-                  externalCluster: vaultwarden-postgres-v18
+              secret:
+                name: vaultwarden-basic-auth
+            ## use this to 'migrate' from an existing cnpg cluster (e.g. "vaultwarden-postgres-v18") to the new cluster
+            #initdb:
+            #  database: vaultwarden
+            #  owner: vaultwarden
+            #  import:
+            #    type: microservice
+            #    databases:
+            #      - vaultwarden
+            #    source:
+            #      externalCluster: vaultwarden-postgres-v18
           monitoring:
             enablePodMonitor: "${MONITORING_PROMETHEUS}"
           resources:
@@ -128,15 +128,15 @@ spec:
                   barmanObjectName: *name
                   serverName: *name
             ## this represents an existing cnpg cluster to migrate from (e.g. upgrading from postgres v18 to postgres v19)
-            - name: vaultwarden-postgres-v18
-              connectionParameters:
-                host: vaultwarden-postgres-v18-rw
-                user: vaultwarden
-                dbname: vaultwarden
-                sslmode: require
-              password:
-                name: vaultwarden-basic-auth
-                key: password
+            #- name: vaultwarden-postgres-v18
+            #  connectionParameters:
+            #    host: vaultwarden-postgres-v18-rw
+            #    user: vaultwarden
+            #    dbname: vaultwarden
+            #    sslmode: require
+            #  password:
+            #    name: vaultwarden-basic-auth
+            #    key: password
       - apiVersion: postgresql.cnpg.io/v1
         kind: ScheduledBackup
         metadata:
@@ -205,13 +205,13 @@ spec:
                       protocol: TCP
                     - port: "8000"
                       protocol: TCP
-            - toEndpoints:
-                - matchLabels:
-                    k8s:cnpg.io/cluster: vaultwarden-postgres-v18
-              toPorts:
-                - ports:
-                    - port: "5432"
-                      protocol: TCP
+            #- toEndpoints:
+            #    - matchLabels:
+            #        k8s:cnpg.io/cluster: vaultwarden-postgres-v18
+            #  toPorts:
+            #    - ports:
+            #        - port: "5432"
+            #          protocol: TCP
             - toEntities:
               - kube-apiserver
               toPorts:
@@ -230,7 +230,7 @@ spec:
                       dns:
                         - matchName: "s3.${SECRET_DEFAULT_DOMAIN}"
                         - matchName: "vaultwarden-postgres-rw.vaultwarden.svc.cluster.local"
-                        - matchName: "vaultwarden-postgres-v18-rw.vaultwarden.svc.cluster.local"
+                        #- matchName: "vaultwarden-postgres-v18-rw.vaultwarden.svc.cluster.local"
             - toFQDNs:
                 - matchName: "s3.${SECRET_DEFAULT_DOMAIN}"
               toPorts:
