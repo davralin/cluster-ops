@@ -173,6 +173,8 @@ spec:
                     k8s:app.kubernetes.io/component: database
                     k8s:app.kubernetes.io/managed-by: cloudnative-pg
                 - matchLabels:
+                    k8s:cnpg.io/cluster: chaptarr-postgres
+                - matchLabels:
                     k8s:app.kubernetes.io/controller: chaptarr
                     k8s:app.kubernetes.io/instance: media-chaptarr
                     k8s:app.kubernetes.io/name: media-chaptarr
@@ -226,6 +228,7 @@ spec:
                     dns:
                       - matchName: "s3.${SECRET_DEFAULT_DOMAIN}"
                       - matchName: "chaptarr-postgres-v18-rw.media.svc.cluster.local"
+                      - matchName: "chaptarr-postgres-rw.media.svc.cluster.local"
             - toFQDNs:
                 - matchName: "s3.${SECRET_DEFAULT_DOMAIN}"
               toPorts:

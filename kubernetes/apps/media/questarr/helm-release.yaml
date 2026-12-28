@@ -45,6 +45,7 @@ spec:
           type: RuntimeDefault
     controllers:
       questarr:
+        replicas: 0
         strategy: Recreate
         initContainers:
           1-prepare-log:

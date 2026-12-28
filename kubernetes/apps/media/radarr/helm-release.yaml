@@ -46,6 +46,7 @@ spec:
           type: RuntimeDefault
     controllers:
       radarr:
+        replicas: 0
         containers:
           radarr:
             image:

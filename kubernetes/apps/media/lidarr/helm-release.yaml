@@ -46,6 +46,7 @@ spec:
           type: RuntimeDefault
     controllers:
       lidarr:
+        replicas: 0
         containers:
           lidarr:
             image:

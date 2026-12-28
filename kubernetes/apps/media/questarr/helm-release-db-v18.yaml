@@ -129,6 +129,8 @@ spec:
                     k8s:app.kubernetes.io/component: database
                     k8s:app.kubernetes.io/managed-by: cloudnative-pg
                 - matchLabels:
+                    k8s:cnpg.io/cluster: questarr-postgres
+                - matchLabels:
                     k8s:app.kubernetes.io/controller: questarr
                     k8s:app.kubernetes.io/instance: media-questarr
                     k8s:app.kubernetes.io/name: media-questarr
@@ -182,6 +184,7 @@ spec:
                     dns:
                       - matchName: "s3.${SECRET_DEFAULT_DOMAIN}"
                       - matchName: "questarr-postgres-v18-rw.media.svc.cluster.local"
+                      - matchName: "questarr-postgres-rw.media.svc.cluster.local"
             - toFQDNs:
                 - matchName: "s3.${SECRET_DEFAULT_DOMAIN}"
               toPorts:

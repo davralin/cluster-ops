@@ -46,6 +46,7 @@ spec:
           type: RuntimeDefault
     controllers:
       chaptarr:
+        replicas: 0
         containers:
           chaptarr:
             image:

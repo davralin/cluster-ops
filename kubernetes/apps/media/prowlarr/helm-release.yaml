@@ -46,6 +46,7 @@ spec:
           type: RuntimeDefault
     controllers:
       prowlarr:
+        replicas: 0
         containers:
           prowlarr:
             image:

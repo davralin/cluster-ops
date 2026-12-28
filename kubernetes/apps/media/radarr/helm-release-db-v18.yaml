@@ -170,6 +170,8 @@ spec:
                     k8s:app.kubernetes.io/component: database
                     k8s:app.kubernetes.io/managed-by: cloudnative-pg
                 - matchLabels:
+                    k8s:cnpg.io/cluster: radarr-postgres
+                - matchLabels:
                     k8s:app.kubernetes.io/controller: radarr
                     k8s:app.kubernetes.io/instance: media-radarr
                     k8s:app.kubernetes.io/name: media-radarr
@@ -223,6 +225,7 @@ spec:
                     dns:
                       - matchName: "s3.${SECRET_DEFAULT_DOMAIN}"
                       - matchName: "radarr-postgres-v18-rw.media.svc.cluster.local"
+                      - matchName: "radarr-postgres-rw.media.svc.cluster.local"
             - toFQDNs:
                 - matchName: "s3.${SECRET_DEFAULT_DOMAIN}"
               toPorts:

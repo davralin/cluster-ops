@@ -46,6 +46,7 @@ spec:
           type: RuntimeDefault
     controllers:
       sonarr:
+        replicas: 0
         containers:
           sonarr:
             image:

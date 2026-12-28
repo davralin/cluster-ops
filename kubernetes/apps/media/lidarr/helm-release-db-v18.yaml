@@ -170,6 +170,8 @@ spec:
                     k8s:app.kubernetes.io/component: database
                     k8s:app.kubernetes.io/managed-by: cloudnative-pg
                 - matchLabels:
+                    k8s:cnpg.io/cluster: lidarr-postgres
+                - matchLabels:
                     k8s:app.kubernetes.io/controller: lidarr
                     k8s:app.kubernetes.io/instance: media-lidarr
                     k8s:app.kubernetes.io/name: media-lidarr
@@ -223,6 +225,7 @@ spec:
                     dns:
                       - matchName: "s3.${SECRET_DEFAULT_DOMAIN}"
                       - matchName: "lidarr-postgres-v18-rw.media.svc.cluster.local"
+                      - matchName: "lidarr-postgres-rw.media.svc.cluster.local"
             - toFQDNs:
                 - matchName: "s3.${SECRET_DEFAULT_DOMAIN}"
               toPorts:

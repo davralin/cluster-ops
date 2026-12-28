@@ -170,6 +170,8 @@ spec:
                     k8s:app.kubernetes.io/component: database
                     k8s:app.kubernetes.io/managed-by: cloudnative-pg
                 - matchLabels:
+                    k8s:cnpg.io/cluster: prowlarr-postgres
+                - matchLabels:
                     k8s:app.kubernetes.io/controller: prowlarr
                     k8s:app.kubernetes.io/instance: media-prowlarr
                     k8s:app.kubernetes.io/name: media-prowlarr
@@ -223,6 +225,7 @@ spec:
                     dns:
                       - matchName: "s3.${SECRET_DEFAULT_DOMAIN}"
                       - matchName: "prowlarr-postgres-v18-rw.media.svc.cluster.local"
+                      - matchName: "prowlarr-postgres-rw.media.svc.cluster.local"
             - toFQDNs:
                 - matchName: "s3.${SECRET_DEFAULT_DOMAIN}"
               toPorts:
