@@ -51,7 +51,7 @@ spec:
           gig-scout:
             image:
               repository: ghcr.io/davralin-hermes/navidrome-gig-scout
-              tag: 2026.12.25@sha256:7b7dcb74307254ad6b42e4a822f13fb5ae464225ca08563c207ede6f6b6262a8
+              tag: 2026.12.28@sha256:33b193246b701253e6414d204e38075145c079e089ac6c5277f186764f02564c
             env:
               NAVIDROME_URL: "http://navidrome.media.svc.cluster.local:4533"
               NAVIDROME_USER:
