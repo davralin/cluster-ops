@@ -80,20 +80,20 @@ spec:
             #  database: questarr
             #  owner: questarr
             # use this to recover a net-new cluster from a backup
-            #recovery:
-            #  source: *name
-            #  database: questarr
-            #  owner: questarr
-            ## use this to migrate from the existing CNPG cluster
-            initdb:
+            recovery:
+              source: *name
               database: questarr
               owner: questarr
-              import:
-                type: microservice
-                databases:
-                  - questarr
-                source:
-                  externalCluster: questarr-postgres-v18
+            ## use this to migrate from the existing CNPG cluster
+            #initdb:
+            #  database: questarr
+            #  owner: questarr
+            #  import:
+            #    type: microservice
+            #    databases:
+            #      - questarr
+            #    source:
+            #      externalCluster: questarr-postgres-v18
           monitoring:
             enablePodMonitor: "${MONITORING_PROMETHEUS}"
           resources:
@@ -116,15 +116,15 @@ spec:
                   barmanObjectName: *name
                   serverName: *name
             ## this represents an existing cnpg cluster to migrate from (e.g. upgrading from postgres v18 to postgres v19)
-            - name: questarr-postgres-v18
-              connectionParameters:
-                host: questarr-postgres-v18-rw
-                user: questarr
-                dbname: questarr
-                sslmode: require
-              password:
-                name: questarr-postgres-v18-app
-                key: password
+            #- name: questarr-postgres-v18
+            #  connectionParameters:
+            #    host: questarr-postgres-v18-rw
+            #    user: questarr
+            #    dbname: questarr
+            #    sslmode: require
+            #  password:
+            #    name: questarr-postgres-v18-app
+            #    key: password
       - apiVersion: postgresql.cnpg.io/v1
         kind: ScheduledBackup
         metadata:
@@ -193,13 +193,13 @@ spec:
                       protocol: TCP
                     - port: "8000"
                       protocol: TCP
-            - toEndpoints:
-                - matchLabels:
-                    k8s:cnpg.io/cluster: questarr-postgres-v18
-              toPorts:
-                - ports:
-                    - port: "5432"
-                      protocol: TCP
+            #- toEndpoints:
+            #    - matchLabels:
+            #        k8s:cnpg.io/cluster: questarr-postgres-v18
+            #  toPorts:
+            #    - ports:
+            #        - port: "5432"
+            #          protocol: TCP
             - toEntities:
               - kube-apiserver
               toPorts:
@@ -218,7 +218,7 @@ spec:
                       dns:
                         - matchName: "s3.${SECRET_DEFAULT_DOMAIN}"
                         - matchName: "questarr-postgres-rw.media.svc.cluster.local"
-                        - matchName: "questarr-postgres-v18-rw.media.svc.cluster.local"
+                        #- matchName: "questarr-postgres-v18-rw.media.svc.cluster.local"
             - toFQDNs:
                 - matchName: "s3.${SECRET_DEFAULT_DOMAIN}"
               toPorts:

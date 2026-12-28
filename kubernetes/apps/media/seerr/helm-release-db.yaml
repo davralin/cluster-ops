@@ -90,22 +90,22 @@ spec:
             #  secret:
             #    name: seerr-basic-auth
             # use this to recover a net-new cluster from a backup
-          #recovery:
-          #  source: *name
-          #  database: seerr
-          #  owner: seerr
-          #  secret:
-          #    name: seerr-basic-auth
-            ## use this to migrate from the existing CNPG cluster
-            initdb:
+            recovery:
+              source: *name
               database: seerr
               owner: seerr
-              import:
-                type: microservice
-                databases:
-                  - seerr
-                source:
-                  externalCluster: seerr-postgres-v18
+              secret:
+                name: seerr-basic-auth
+            ## use this to migrate from the existing CNPG cluster
+            #initdb:
+            #  database: seerr
+            #  owner: seerr
+            #  import:
+            #    type: microservice
+            #    databases:
+            #      - seerr
+            #    source:
+            #      externalCluster: seerr-postgres-v18
           monitoring:
             enablePodMonitor: "${MONITORING_PROMETHEUS}"
           resources:
@@ -128,15 +128,15 @@ spec:
                   barmanObjectName: *name
                   serverName: *name
             ## this represents an existing cnpg cluster to migrate from (e.g. upgrading from postgres v18 to postgres v19)
-            - name: seerr-postgres-v18
-              connectionParameters:
-                host: seerr-postgres-v18-rw
-                user: seerr
-                dbname: seerr
-                sslmode: require
-              password:
-                name: seerr-basic-auth
-                key: password
+            #- name: seerr-postgres-v18
+            #  connectionParameters:
+            #    host: seerr-postgres-v18-rw
+            #    user: seerr
+            #    dbname: seerr
+            #    sslmode: require
+            #  password:
+            #    name: seerr-basic-auth
+            #    key: password
       - apiVersion: postgresql.cnpg.io/v1
         kind: ScheduledBackup
         metadata:
@@ -205,13 +205,13 @@ spec:
                       protocol: TCP
                     - port: "8000"
                       protocol: TCP
-            - toEndpoints:
-                - matchLabels:
-                    k8s:cnpg.io/cluster: seerr-postgres-v18
-              toPorts:
-                - ports:
-                    - port: "5432"
-                      protocol: TCP
+            #- toEndpoints:
+            #    - matchLabels:
+            #        k8s:cnpg.io/cluster: seerr-postgres-v18
+            #  toPorts:
+            #    - ports:
+            #        - port: "5432"
+            #          protocol: TCP
             - toEntities:
               - kube-apiserver
               toPorts:
@@ -230,7 +230,7 @@ spec:
                       dns:
                         - matchName: "s3.${SECRET_DEFAULT_DOMAIN}"
                         - matchName: "seerr-postgres-rw.media.svc.cluster.local"
-                        - matchName: "seerr-postgres-v18-rw.media.svc.cluster.local"
+                         #- matchName: "seerr-postgres-v18-rw.media.svc.cluster.local"
             - toFQDNs:
                 - matchName: "s3.${SECRET_DEFAULT_DOMAIN}"
               toPorts:

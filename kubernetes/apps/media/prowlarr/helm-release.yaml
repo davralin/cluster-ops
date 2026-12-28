@@ -26,7 +26,7 @@ spec:
     remediation:
       retries: 10
   dependsOn:
-    - name: prowlarr-postgres-v18
+    - name: prowlarr-postgres
       namespace: flux-system
   values:
     fullnameOverride: *name
@@ -46,7 +46,6 @@ spec:
           type: RuntimeDefault
     controllers:
       prowlarr:
-        replicas: 0
         containers:
           prowlarr:
             image:
@@ -60,7 +59,7 @@ spec:
                   secretKeyRef:
                     name: prowlarr-config
                     key: POSTGRES_PASSWORD
-              PROWLARR__POSTGRES__HOST: prowlarr-postgres-v18-rw
+              PROWLARR__POSTGRES__HOST: prowlarr-postgres-rw
               PROWLARR__POSTGRES__PORT: "5432"
               PROWLARR__POSTGRES__USER: "prowlarr"
               PROWLARR__POSTGRES__MAINDB: prowlarr_main
@@ -152,7 +151,7 @@ spec:
             - to:
                 - podSelector:
                     matchLabels:
-                      cnpg.io/cluster: prowlarr-postgres-v18
+                      cnpg.io/cluster: prowlarr-postgres
                       cnpg.io/instanceRole: primary
               ports:
                 - port: 5432
