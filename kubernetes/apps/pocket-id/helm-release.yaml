@@ -62,7 +62,7 @@ spec:
               DB_CONNECTION_STRING:
                 valueFrom:
                   secretKeyRef:
-                    name: pocket-id-postgres-v18
+                    name: pocket-id-postgres
                     key: DATABASE_URL
               APP_URL: "https://id.${SECRET_DEFAULT_DOMAIN}"
               INTERNAL_APP_URL: "http://pocket-id.pocket-id.svc.cluster.local:8081"
@@ -180,7 +180,7 @@ spec:
             - to:
                 - podSelector:
                     matchLabels:
-                      cnpg.io/cluster: pocket-id-postgres-v18
+                      cnpg.io/cluster: pocket-id-postgres
                       cnpg.io/instanceRole: primary
               ports:
                 - port: 5432
