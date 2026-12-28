@@ -28,7 +28,7 @@ spec:
   dependsOn:
     - name: awx-operator
       namespace: flux-system
-    - name: awx-postgres-v18
+    - name: awx-postgres
       namespace: flux-system
   values:
     resources:
@@ -38,6 +38,8 @@ spec:
           name: awx
           namespace: awx
         spec:
+          annotations: |
+            reloader.stakater.com/auto: "true"
           ee_images:
             - name: personal-awx-ee
               image: ghcr.io/davralin/awx-ee:2.22.1@sha256:44831d72f5c8b9a2b47c98eb2ccad1637d107eb3507a56374c84c977af38ff48
