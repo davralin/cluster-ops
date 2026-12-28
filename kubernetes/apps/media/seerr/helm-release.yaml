@@ -26,7 +26,7 @@ spec:
     remediation:
       retries: 10
   dependsOn:
-    - name: seerr-postgres-v18
+    - name: seerr-postgres
       namespace: flux-system
   values:
     fullnameOverride: *name
@@ -45,7 +45,6 @@ spec:
           type: RuntimeDefault
     controllers:
       seerr:
-        replicas: 0
         annotations:
           reloader.stakater.com/auto: "true"
         containers:
@@ -57,7 +56,7 @@ spec:
               TZ: "${TIMEZONE}"
               API_KEY: "${SECRET_SEERR_API_KEY}"
               DB_TYPE: "postgres"
-              DB_HOST: seerr-postgres-v18-rw.media.svc.cluster.local
+              DB_HOST: seerr-postgres-rw.media.svc.cluster.local
               DB_PORT: "5432"
               DB_USER: *name
               DB_PASS:
@@ -158,7 +157,7 @@ spec:
             - to:
                 - podSelector:
                     matchLabels:
-                      cnpg.io/cluster: seerr-postgres-v18
+                      cnpg.io/cluster: seerr-postgres
                       cnpg.io/instanceRole: primary
               ports:
                 - port: 5432

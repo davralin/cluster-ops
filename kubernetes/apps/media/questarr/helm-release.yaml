@@ -26,7 +26,7 @@ spec:
     remediation:
       retries: 10
   dependsOn:
-    - name: questarr-postgres-v18
+    - name: questarr-postgres
       namespace: flux-system
   values:
     fullnameOverride: *name
@@ -45,7 +45,6 @@ spec:
           type: RuntimeDefault
     controllers:
       questarr:
-        replicas: 0
         strategy: Recreate
         initContainers:
           1-prepare-log:
@@ -75,7 +74,7 @@ spec:
               DATABASE_URL:
                 valueFrom:
                   secretKeyRef:
-                    name: questarr-postgres-v18-app
+                    name: questarr-postgres-app
                     key: uri
               DATABASE_POOL_MAX: "2"
               TRUST_PROXY: "1"
@@ -203,7 +202,7 @@ spec:
                     protocol: TCP
           - toEndpoints:
               - matchLabels:
-                  k8s:cnpg.io/cluster: questarr-postgres-v18
+                  k8s:cnpg.io/cluster: questarr-postgres
                   k8s:cnpg.io/instanceRole: primary
             toPorts:
               - ports:

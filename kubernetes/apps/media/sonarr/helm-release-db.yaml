@@ -90,22 +90,22 @@ spec:
             #  secret:
             #    name: sonarr-basic-auth
             # use this to recover a net-new cluster from a backup
-          #recovery:
-          #  source: *name
-          #  database: sonarr
-          #  owner: sonarr
-          #  secret:
-          #    name: sonarr-basic-auth
-            ## use this to migrate from the existing CNPG cluster
-            initdb:
+            recovery:
+              source: *name
               database: sonarr
               owner: sonarr
-              import:
-                type: monolith
-                databases:
-                  - sonarr_main
-                source:
-                  externalCluster: sonarr-postgres-v18
+              secret:
+                name: sonarr-basic-auth
+            ## use this to migrate from the existing CNPG cluster
+            #initdb:
+            #  database: sonarr
+            #  owner: sonarr
+            #  import:
+            #    type: monolith
+            #    databases:
+            #      - sonarr_main
+            #    source:
+            #      externalCluster: sonarr-postgres-v18
           monitoring:
             enablePodMonitor: "${MONITORING_PROMETHEUS}"
           resources:
@@ -128,15 +128,15 @@ spec:
                   barmanObjectName: *name
                   serverName: *name
             ## this represents an existing cnpg cluster to migrate from (e.g. upgrading from postgres v18 to postgres v19)
-            - name: sonarr-postgres-v18
-              connectionParameters:
-                host: sonarr-postgres-v18-rw
-                user: sonarr
-                dbname: sonarr
-                sslmode: require
-              password:
-                name: sonarr-basic-auth
-                key: password
+            #- name: sonarr-postgres-v18
+            #  connectionParameters:
+            #    host: sonarr-postgres-v18-rw
+            #    user: sonarr
+            #    dbname: sonarr
+            #    sslmode: require
+            #  password:
+            #    name: sonarr-basic-auth
+            #    key: password
       - apiVersion: postgresql.cnpg.io/v1
         kind: ScheduledBackup
         metadata:
@@ -205,13 +205,13 @@ spec:
                       protocol: TCP
                     - port: "8000"
                       protocol: TCP
-            - toEndpoints:
-                - matchLabels:
-                    k8s:cnpg.io/cluster: sonarr-postgres-v18
-              toPorts:
-                - ports:
-                    - port: "5432"
-                      protocol: TCP
+            #- toEndpoints:
+            #    - matchLabels:
+            #        k8s:cnpg.io/cluster: sonarr-postgres-v18
+            #  toPorts:
+            #    - ports:
+            #        - port: "5432"
+            #          protocol: TCP
             - toEntities:
               - kube-apiserver
               toPorts:
@@ -230,7 +230,7 @@ spec:
                       dns:
                         - matchName: "s3.${SECRET_DEFAULT_DOMAIN}"
                         - matchName: "sonarr-postgres-rw.media.svc.cluster.local"
-                        - matchName: "sonarr-postgres-v18-rw.media.svc.cluster.local"
+                         #- matchName: "sonarr-postgres-v18-rw.media.svc.cluster.local"
             - toFQDNs:
                 - matchName: "s3.${SECRET_DEFAULT_DOMAIN}"
               toPorts:
