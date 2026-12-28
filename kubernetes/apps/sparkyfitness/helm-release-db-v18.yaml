@@ -166,6 +166,8 @@ spec:
                 - matchLabels:
                     k8s:cnpg.io/cluster: *name
                 - matchLabels:
+                    k8s:cnpg.io/cluster: sparkyfitness-postgres
+                - matchLabels:
                     k8s:cnpg.io/jobRole: import
                     k8s:app.kubernetes.io/name: postgresql
                     k8s:app.kubernetes.io/component: database
@@ -223,6 +225,7 @@ spec:
                   rules:
                     dns:
                       - matchName: "s3.${SECRET_DEFAULT_DOMAIN}"
+                      - matchName: "sparkyfitness-postgres-rw.sparkyfitness.svc.cluster.local"
                       - matchName: "sparkyfitness-postgres-v18-rw.sparkyfitness.svc.cluster.local"
             - toFQDNs:
                 - matchName: "s3.${SECRET_DEFAULT_DOMAIN}"
