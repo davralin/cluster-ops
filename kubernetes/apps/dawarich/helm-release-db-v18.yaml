@@ -170,6 +170,8 @@ spec:
                     k8s:app.kubernetes.io/component: database
                     k8s:app.kubernetes.io/managed-by: cloudnative-pg
                 - matchLabels:
+                    k8s:cnpg.io/cluster: dawarich-postgres
+                - matchLabels:
                     k8s:app.kubernetes.io/controller: dawarich
                     k8s:app.kubernetes.io/instance: dawarich-dawarich
                     k8s:app.kubernetes.io/name: dawarich-dawarich
@@ -226,6 +228,7 @@ spec:
                   rules:
                     dns:
                       - matchName: "s3.${SECRET_DEFAULT_DOMAIN}"
+                      - matchName: "dawarich-postgres-rw.dawarich.svc.cluster.local"
                       - matchName: "dawarich-postgres-v18-rw.dawarich.svc.cluster.local"
             - toFQDNs:
                 - matchName: "s3.${SECRET_DEFAULT_DOMAIN}"

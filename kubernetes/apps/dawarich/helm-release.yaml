@@ -26,7 +26,7 @@ spec:
     remediation:
       retries: 10
   dependsOn:
-    - name: dawarich-postgres-v18
+    - name: dawarich-postgres
       namespace: flux-system
     - name: dawarich-valkey
       namespace: flux-system
@@ -68,7 +68,7 @@ spec:
               SMTP_PORT: "8025"
               SMTP_FROM: "dawarich@${SECRET_DEFAULT_DOMAIN}"
               SMTP_STARTTLS: "false"
-              DATABASE_HOST: "dawarich-postgres-v18-rw.dawarich.svc.cluster.local"
+              DATABASE_HOST: "dawarich-postgres-rw.dawarich.svc.cluster.local"
               DATABASE_PORT: "5432"
               DATABASE_NAME: dawarich
               DATABASE_USERNAME:
@@ -246,7 +246,7 @@ spec:
             - to:
                 - podSelector:
                     matchLabels:
-                      cnpg.io/cluster: dawarich-postgres-v18
+                      cnpg.io/cluster: dawarich-postgres
                       cnpg.io/instanceRole: primary
               ports:
                 - port: 5432
