@@ -3,7 +3,7 @@ name: adsb
 
 services:
   ultrafeeder:
-    image: ghcr.io/sdr-enthusiasts/docker-adsb-ultrafeeder:latest@sha256:f7171ff6f1b1e4aa45b8fa5b211f03ea871d67b31f3e82d126d4d485d897f22a
+    image: ghcr.io/sdr-enthusiasts/docker-adsb-ultrafeeder:latest@sha256:6a00e41d1970e565c763647c105d47244277ea064e064b54cf49d6e3396b1203
     hostname: ultrafeeder
     ports:
       - "{{ adsb_compose_ip_binding_ultrafeeder_web }}:80"
