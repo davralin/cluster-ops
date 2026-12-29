@@ -66,7 +66,7 @@ spec:
             enablePodAntiAffinity: true
             topologyKey: kubernetes.io/hostname
             podAntiAffinityType: required
-          imageName: ghcr.io/cloudnative-pg/postgis:18-3.6-standard-bookworm@sha256:7c54aa26a9908fccfc94c1d0c8746a9c4e655ea8f714b312a6a4e566b67d1b4d
+          imageName: ghcr.io/cloudnative-pg/postgis:18-3.7-standard-bookworm@sha256:00e5f23c5d53cc788ac9efc26a6829c1bdaaf222f7cee9ae8ddb2a29c37405f8
           primaryUpdateStrategy: unsupervised
           storage:
             size: 10Gi
