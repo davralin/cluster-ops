@@ -90,22 +90,22 @@ spec:
             #  secret:
             #    name: dawarich-basic-auth
             # use this to recover a net-new cluster from a backup
-            #recovery:
-            #  source: *name
-            #  database: dawarich
-            #  owner: dawarich
-            #  secret:
-            #    name: dawarich-basic-auth
-            ## this represents an existing cnpg cluster to migrate from (e.g. upgrading from postgres v18 to postgres v19)
-            initdb:
+            recovery:
+              source: *name
               database: dawarich
               owner: dawarich
-              import:
-                type: microservice
-                databases:
-                  - dawarich
-                source:
-                  externalCluster: dawarich-postgres-v18
+              secret:
+                name: dawarich-basic-auth
+            ## this represents an existing cnpg cluster to migrate from (e.g. upgrading from postgres v18 to postgres v19)
+            #initdb:
+            #  database: dawarich
+            #  owner: dawarich
+            #  import:
+            #    type: microservice
+            #    databases:
+            #      - dawarich
+            #    source:
+            #      externalCluster: dawarich-postgres-v18
           monitoring:
             enablePodMonitor: "${MONITORING_PROMETHEUS}"
           resources:
@@ -128,15 +128,15 @@ spec:
                   barmanObjectName: *name
                   serverName: *name
             ## this represents an existing cnpg cluster to migrate from (e.g. upgrading from postgres v18 to postgres v19)
-            - name: dawarich-postgres-v18
-              connectionParameters:
-                host: dawarich-postgres-v18-rw
-                user: dawarich
-                dbname: dawarich
-                sslmode: require
-              password:
-                name: dawarich-basic-auth
-                key: password
+            #- name: dawarich-postgres-v18
+            #  connectionParameters:
+            #    host: dawarich-postgres-v18-rw
+            #    user: dawarich
+            #    dbname: dawarich
+            #    sslmode: require
+            #  password:
+            #    name: dawarich-basic-auth
+            #    key: password
       - apiVersion: postgresql.cnpg.io/v1
         kind: ScheduledBackup
         metadata:
@@ -209,13 +209,13 @@ spec:
                       protocol: TCP
                     - port: "8000"
                       protocol: TCP
-            - toEndpoints:
-                - matchLabels:
-                    k8s:cnpg.io/cluster: dawarich-postgres-v18
-              toPorts:
-                - ports:
-                    - port: "5432"
-                      protocol: TCP
+            #- toEndpoints:
+            #    - matchLabels:
+            #        k8s:cnpg.io/cluster: dawarich-postgres-v18
+            #  toPorts:
+            #    - ports:
+            #        - port: "5432"
+            #          protocol: TCP
             - toEntities:
                 - kube-apiserver
               toPorts:
@@ -234,7 +234,7 @@ spec:
                     dns:
                       - matchName: "s3.${SECRET_DEFAULT_DOMAIN}"
                       - matchName: "dawarich-postgres-rw.dawarich.svc.cluster.local"
-                      - matchName: "dawarich-postgres-v18-rw.dawarich.svc.cluster.local"
+                      #- matchName: "dawarich-postgres-v18-rw.dawarich.svc.cluster.local"
             - toFQDNs:
                 - matchName: "s3.${SECRET_DEFAULT_DOMAIN}"
               toPorts:
