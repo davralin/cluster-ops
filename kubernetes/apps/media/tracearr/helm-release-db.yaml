@@ -112,7 +112,9 @@ spec:
               secret:
                 name: tracearr-basic-auth
             ## Timescale logical restores require timescaledb_pre_restore()/timescaledb_post_restore().
-            ## Run that sequence manually instead of using CNPG initdb.import.
+            ## Run that sequence manually instead of using CNPG initdb.import. When restoring
+            ## as postgres with --no-owner, reassign only Tracearr's public and drizzle objects
+            ## to tracearr afterwards; leave Timescale extension schemas owned by postgres.
           monitoring:
             enablePodMonitor: "${MONITORING_PROMETHEUS}"
           resources:
