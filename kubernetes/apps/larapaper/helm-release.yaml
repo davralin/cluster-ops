@@ -52,7 +52,7 @@ spec:
           larapaper:
             image:
               repository: ghcr.io/usetrmnl/larapaper
-              tag: 0.52.2@sha256:c5de66aee859a44b745d2f1bd1a308e2504f035cc7708975875f0f250bfbb961
+              tag: 0.54.0@sha256:10db940b8940fc08b3cb95ee1a44ef7e6ba98c0888499a230dcae8c4280dea5f
             env:
               APP_ENV: production
               APP_DEBUG: "false"
