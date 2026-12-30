@@ -193,6 +193,8 @@ spec:
                     k8s:app.kubernetes.io/component: database
                     k8s:app.kubernetes.io/managed-by: cloudnative-pg
                 - matchLabels:
+                    k8s:cnpg.io/cluster: tracearr-postgres
+                - matchLabels:
                     k8s:app.kubernetes.io/controller: tracearr
                     k8s:app.kubernetes.io/instance: media-tracearr
                     k8s:app.kubernetes.io/name: media-tracearr
@@ -245,6 +247,7 @@ spec:
                   rules:
                     dns:
                       - matchName: "s3.${SECRET_DEFAULT_DOMAIN}"
+                      - matchName: "tracearr-postgres-rw.media.svc.cluster.local"
                       - matchName: "tracearr-postgres-v18-rw.media.svc.cluster.local"
             - toFQDNs:
                 - matchName: "s3.${SECRET_DEFAULT_DOMAIN}"

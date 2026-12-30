@@ -21,7 +21,7 @@ spec:
     remediation:
       retries: 10
   dependsOn:
-    - name: tracearr-postgres-v18
+    - name: tracearr-postgres
       namespace: flux-system
     - name: tracearr-valkey
       namespace: flux-system
@@ -43,6 +43,7 @@ spec:
     controllers:
       tracearr:
         strategy: Recreate
+        replicas: 0
         containers:
           tracearr:
             image:
@@ -204,7 +205,7 @@ spec:
             - to:
                 - podSelector:
                     matchLabels:
-                      cnpg.io/cluster: tracearr-postgres-v18
+                      cnpg.io/cluster: tracearr-postgres
                       cnpg.io/instanceRole: primary
               ports:
                 - port: 5432
