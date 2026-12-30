@@ -1,0 +1,214 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &name larapaper
+  namespace: flux-system
+spec:
+  interval: 30m
+  chart:
+    spec:
+      chart: app-template
+      version: 5.4.0
+      sourceRef:
+        kind: HelmRepository
+        name: bjw-s-charts
+        namespace: flux-system
+      interval: 30m
+  driftDetection:
+    mode: enabled
+  targetNamespace: &namespace larapaper
+  install:
+    createNamespace: true
+    remediation:
+      retries: 10
+  upgrade:
+    remediation:
+      retries: 10
+  dependsOn:
+    - name: larapaper-postgres
+      namespace: flux-system
+  values:
+    fullnameOverride: *name
+    global:
+      createDefaultServiceAccount: false
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsUser: 82
+        runAsGroup: 82
+        fsGroup: 82
+        fsGroupChangePolicy: OnRootMismatch
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+    controllers:
+      larapaper:
+        annotations:
+          reloader.stakater.com/auto: "true"
+        strategy: Recreate
+        containers:
+          larapaper:
+            image:
+              repository: ghcr.io/usetrmnl/larapaper
+              tag: 0.52.2@sha256:c5de66aee859a44b745d2f1bd1a308e2504f035cc7708975875f0f250bfbb961
+            env:
+              APP_ENV: production
+              APP_DEBUG: "false"
+              APP_TIMEZONE: "${TIMEZONE}"
+              APP_URL: "https://larapaper.${SECRET_DEFAULT_DOMAIN}"
+              DB_CONNECTION: pgsql
+              DB_HOST: larapaper-postgres-rw.larapaper.svc.cluster.local
+              DB_PORT: "5432"
+              DB_DATABASE: larapaper
+              DB_USERNAME: larapaper
+              DB_PASSWORD:
+                valueFrom:
+                  secretKeyRef:
+                    name: larapaper-basic-auth
+                    key: password
+              FORCE_HTTPS: "true"
+              INSECURE_BLADE_ALLOW_PHP_EXECUTION: "false"
+              PHP_OPCACHE_ENABLE: "1"
+              TRUSTED_PROXIES: "*"
+            envFrom:
+              - secretRef:
+                  name: larapaper-secret
+            probes:
+              liveness: &probes
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /healthcheck
+                    port: &port 8080
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 3
+              readiness:
+                <<: *probes
+                spec:
+                  httpGet:
+                    path: /healthcheck
+                    port: *port
+                  periodSeconds: 15
+                  timeoutSeconds: 5
+                  failureThreshold: 3
+              startup:
+                <<: *probes
+                spec:
+                  httpGet:
+                    path: /healthcheck
+                    port: *port
+                  periodSeconds: 10
+                  timeoutSeconds: 5
+                  failureThreshold: 60
+            securityContext:
+              allowPrivilegeEscalation: false
+              capabilities:
+                drop:
+                  - ALL
+            resources:
+              requests:
+                cpu: 100m
+                memory: 512Mi
+              limits:
+                memory: 1Gi
+    service:
+      larapaper:
+        controller: *name
+        primary: true
+        ports:
+          http:
+            port: *port
+    ingress:
+      larapaper:
+        enabled: true
+        annotations:
+          haproxy.org/allow-list: "${HAPROXY_WHITELIST}"
+          haproxy.org/ssl-redirect-port: "443"
+          haproxy.org/response-set-header: |
+            Strict-Transport-Security "max-age=31536000"
+            X-Frame-Options "DENY"
+            X-Content-Type-Options "nosniff"
+            Referrer-Policy "strict-origin-when-cross-origin"
+        hosts:
+          - host: &host "larapaper.${SECRET_DEFAULT_DOMAIN}"
+            paths:
+              - path: /
+                service:
+                  identifier: larapaper
+                  port: http
+        tls:
+          - hosts:
+              - *host
+    persistence:
+      images:
+        enabled: true
+        existingClaim: larapaper
+        globalMounts:
+          - path: /var/www/html/storage/app/public/images/generated
+      tmp:
+        enabled: true
+        type: emptyDir
+    networkpolicies:
+      larapaper:
+        enabled: true
+        type: cilium
+        controller: *name
+        ingress:
+          - fromEndpoints:
+              - matchLabels:
+                  k8s:io.kubernetes.pod.namespace: haproxy-controller
+                  k8s:app.kubernetes.io/name: kubernetes-ingress
+            toPorts:
+              - ports:
+                  - port: "8080"
+                    protocol: TCP
+        egress:
+          - toEndpoints:
+              - matchLabels:
+                  k8s:io.kubernetes.pod.namespace: kube-system
+                  k8s:k8s-app: kube-dns
+            toPorts:
+              - ports:
+                  - port: "53"
+                    protocol: UDP
+                  - port: "53"
+                    protocol: TCP
+                rules:
+                  dns:
+                    - matchPattern: "*"
+          - toEndpoints:
+              - matchLabels:
+                  cnpg.io/cluster: larapaper-postgres
+                  cnpg.io/instanceRole: primary
+            toPorts:
+              - ports:
+                  - port: "5432"
+                    protocol: TCP
+          - toFQDNs:
+              - matchName: trmnl.com
+              - matchPattern: "*.trmnl.com"
+              - matchName: air-quality-api.open-meteo.com
+              - matchName: raw.githubusercontent.com
+              - matchName: usetrmnl.com
+              - matchName: v2.jokeapi.dev
+              - matchName: i.postimg.cc
+              - matchName: img.icons8.com
+              - matchName: uselessfacts.jsph.pl
+              - matchName: useless-facts.sameerkumar.website
+              - matchName: api.nasa.gov
+              - matchName: science.nasa.gov
+              - matchName: assets.science.nasa.gov
+            toPorts:
+              - ports:
+                  - port: "443"
+                    protocol: TCP
+          - toEntities:
+              - world
+            toPorts:
+              - ports:
+                  - port: "443"
+                    protocol: TCP
