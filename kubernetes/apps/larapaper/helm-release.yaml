@@ -202,6 +202,7 @@ spec:
               - matchName: api.nasa.gov
               - matchName: science.nasa.gov
               - matchName: assets.science.nasa.gov
+              - matchName: europe-north1-trmnl-451212.cloudfunctions.net
             toPorts:
               - ports:
                   - port: "443"
