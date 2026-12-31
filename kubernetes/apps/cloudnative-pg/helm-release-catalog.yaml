@@ -1,0 +1,44 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &name cloudnative-pg-catalog
+  namespace: flux-system
+spec:
+  interval: 30m
+  chart:
+    spec:
+      chart: raw
+      version: v0.3.2
+      sourceRef:
+        kind: HelmRepository
+        name: dysnix-charts
+        namespace: flux-system
+      interval: 30m
+  driftDetection:
+    mode: enabled
+  targetNamespace: cloudnative-pg
+  install:
+    createNamespace: false
+    remediation:
+      retries: 10
+  upgrade:
+    remediation:
+      retries: 10
+  dependsOn:
+    - name: cloudnative-pg
+      namespace: flux-system
+  values:
+    resources:
+      # Cluster-wide PostgreSQL image catalog. Clusters reference it with
+      # imageCatalogRef (name: postgresql, major: <N>).
+      # A new PostgreSQL major is added as a new entry; Clusters move to it
+      # with an in-place pg_upgrade by bumping imageCatalogRef.major.
+      - apiVersion: postgresql.cnpg.io/v1
+        kind: ClusterImageCatalog
+        metadata:
+          name: postgresql
+        spec:
+          images:
+            - major: 19
+              image: ghcr.io/cloudnative-pg/postgresql:19.0-standard-trixie@sha256:d4d779d419b39affea1877ef054e387c2738eef11e22d87ef8f0658b9fa48cf0
