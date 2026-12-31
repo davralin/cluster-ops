@@ -59,7 +59,7 @@ Required files:
 - `volsync.yaml` — VolSync Restic backup (if app has persistent data)
 
 If app needs a database, add:
-- `helm-release-db-v18.yaml` — CNPG PostgreSQL cluster (PG version in filename)
+- `helm-release-db.yaml` — CNPG PostgreSQL cluster (no PostgreSQL version in the filename)
 - `database-secret.yaml` — SOPS-encrypted secret with DB credentials + S3 backup keys
 
 If app needs secrets, add:
@@ -392,16 +392,38 @@ When adding an app that communicates with existing apps, update the existing app
 
 ## Database Conventions (CNPG PostgreSQL)
 
-File: `helm-release-db-v18.yaml` — version number tracks PostgreSQL major version.
+File: `helm-release-db.yaml` — no PostgreSQL version in the filename, Cluster name or service hostname.
 
 Uses `dysnix raw` chart to deploy CNPG resources. Key patterns:
 - 2 instances, `walStorage` enabled
-- `barmanObjectStore` backup to S3 with `ScheduledBackup`
+- Image via the cluster-wide `ClusterImageCatalog` `postgresql`
+  (`kubernetes/apps/cloudnative-pg/helm-release-catalog.yaml`), never `imageName`:
+  ```yaml
+  imageCatalogRef:
+    apiGroup: postgresql.cnpg.io
+    kind: ClusterImageCatalog
+    name: postgresql
+    major: 19
+  ```
+  Catalog names never hardcode distro or image type. Databases needing a different engine
+  (e.g. TimescaleDB for tracearr) use a namespaced `ImageCatalog` inside their own db HelmRelease.
+  Image-volume extensions (e.g. immich `vchord`) stay in the Cluster's `postgresql.extensions`.
+- `dependsOn` both `cloudnative-pg-catalog` and `plugin-barman-cloud`
+- Backup with the barman-cloud plugin (`ObjectStore`) to S3 with `ScheduledBackup`
 - Managed roles with `basic-auth` secret
-- DB service hostname: `<appname>-postgres-v18-rw.<namespace>.svc.cluster.local`
+- DB service hostname: `<appname>-postgres-rw.<namespace>.svc.cluster.local`
 - NetworkPolicy: ingress from app pods + cnpg-operator namespace + monitoring, egress to peers + DNS + S3
 - CiliumNetworkPolicy: egress to kube-apiserver on port 6443
 - `enablePodMonitor: "${MONITORING_PROMETHEUS}"`
+
+### PostgreSQL major upgrades
+
+Major upgrades are in-place `pg_upgrade`, not a dump/import into a new cluster:
+1. Add the new major as a new entry in the `postgresql` catalog (keep the old entry while any Cluster uses it).
+2. Ensure a fresh backup exists, then bump `imageCatalogRef.major` on one Cluster at a time.
+3. Old and new image must use the same OS distribution; extensions must exist for the new major.
+4. After success, take a new base backup (pre-upgrade backups cannot be used for PITR) and run `ANALYZE`.
+5. Remove the old catalog entry once no Cluster references it.
 
 ## Secret Management
 
