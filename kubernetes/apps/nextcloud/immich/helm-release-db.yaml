@@ -1,0 +1,258 @@
+---
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &name immich-postgres
+  namespace: flux-system
+spec:
+  interval: 30m
+  chart:
+    spec:
+      chart: raw
+      version: v0.3.2
+      sourceRef:
+        kind: HelmRepository
+        name: dysnix-charts
+        namespace: flux-system
+      interval: 30m
+  driftDetection:
+    mode: enabled
+  targetNamespace: &namespace nextcloud
+  install:
+    createNamespace: true
+    remediation:
+      retries: 10
+  upgrade:
+    remediation:
+      retries: 10
+  dependsOn:
+    - name: plugin-barman-cloud
+      namespace: flux-system
+  values:
+    resources:
+      - apiVersion: barmancloud.cnpg.io/v1
+        kind: ObjectStore
+        metadata:
+          name: *name
+          namespace: *namespace
+        spec:
+          retentionPolicy: 7d
+          configuration:
+            destinationPath: s3://postgresql-${CLUSTER_NAME}
+            endpointURL: "https://s3.${SECRET_DEFAULT_DOMAIN}"
+            s3Credentials:
+              accessKeyId:
+                name: *name
+                key: s3-access-key
+              secretAccessKey:
+                name: *name
+                key: s3-secret-key
+              region:
+                name: *name
+                key: region
+            wal:
+              compression: bzip2
+              maxParallel: 4
+      - apiVersion: postgresql.cnpg.io/v1
+        kind: Cluster
+        metadata:
+          name: *name
+          namespace: *namespace
+        spec:
+          # using only 1 replica: very difficult to drain the node where postgres is running
+          # using more than 1 replica: write amplification issues when leveraging replicated storage (e.g. ceph)
+          instances: 2
+          affinity:
+            enablePodAntiAffinity: true
+            topologyKey: kubernetes.io/hostname
+            podAntiAffinityType: required
+          imageName: ghcr.io/cloudnative-pg/postgresql:19.0-standard-trixie@sha256:d4d779d419b39affea1877ef054e387c2738eef11e22d87ef8f0658b9fa48cf0
+          primaryUpdateStrategy: unsupervised
+          storage:
+            size: 20Gi
+            storageClass: "${STORAGE_READWRITEONCE}"
+          walStorage:
+            size: 10Gi
+            storageClass: "${STORAGE_READWRITEONCE}"
+          managed:
+            roles:
+              - name: immich
+                login: true
+                passwordSecret:
+                  name: immich-basic-auth
+          enableSuperuserAccess: true
+          superuserSecret:
+            name: *name
+          bootstrap:
+            # use this to start a new cluster
+            #initdb:
+            #  database: immich
+            #  owner: immich
+            #  secret:
+            #    name: immich-basic-auth
+            #  dataChecksums: true
+            #  postInitApplicationSQL:
+            #    - CREATE EXTENSION IF NOT EXISTS "vchord" CASCADE;
+            #    - CREATE EXTENSION IF NOT EXISTS "earthdistance" CASCADE;
+            # use this to recover a net-new cluster from a backup
+            #recovery:
+            #  source: *name
+            #  database: immich
+            #  owner: immich
+            #  secret:
+            #    name: immich-basic-auth
+            ## use this to migrate from an existing CNPG cluster during a major PostgreSQL upgrade
+            initdb:
+              database: immich
+              owner: immich
+              secret:
+                name: immich-basic-auth
+              import:
+                type: microservice
+                databases:
+                  - immich
+                source:
+                  externalCluster: immich-postgres-v18
+          monitoring:
+            enablePodMonitor: "${MONITORING_PROMETHEUS}"
+          resources:
+            requests:
+              cpu: "400m"
+              memory: "256Mi"
+            limits:
+              memory: "1Gi"
+          postgresql:
+            shared_preload_libraries:
+              - "vchord.so"
+            extensions:
+              - name: vchord
+                image:
+                  reference: ghcr.io/pgsty/cnpg/vchord:1.5.0-19@sha256:b153163e0c6d131f946849c9fb18b4e40bd5da375d83585a0bcc45af84c0893f
+            enableAlterSystem: true
+          plugins:
+            - name: barman-cloud.cloudnative-pg.io
+              isWALArchiver: true
+              parameters:
+                barmanObjectName: *name
+          externalClusters:
+            # this represents the S3 backup to restore from. Must be the same PostgreSQL major version.
+            - name: *name
+              plugin:
+                name: barman-cloud.cloudnative-pg.io
+                parameters:
+                  barmanObjectName: *name
+                  serverName: *name
+            # this represents the PG18 CNPG cluster to migrate from
+            - name: immich-postgres-v18
+              connectionParameters:
+                host: immich-postgres-v18-rw
+                user: postgres
+                dbname: immich
+                sslmode: require
+              password:
+                name: immich-postgres-v18
+                key: password
+      - apiVersion: postgresql.cnpg.io/v1
+        kind: ScheduledBackup
+        metadata:
+          name: *name
+          namespace: *namespace
+        spec:
+          schedule: "0 10 09 * * *"
+          immediate: true
+          backupOwnerReference: self
+          method: plugin
+          pluginConfiguration:
+            name: barman-cloud.cloudnative-pg.io
+          cluster:
+            name: *name
+      - apiVersion: cilium.io/v2
+        kind: CiliumNetworkPolicy
+        metadata:
+          name: *name
+          namespace: *namespace
+        spec:
+          endpointSelector:
+            matchLabels:
+              cnpg.io/cluster: *name
+          ingress:
+            - fromEndpoints:
+                - matchLabels:
+                    k8s:cnpg.io/cluster: *name
+                - matchLabels:
+                    k8s:cnpg.io/jobRole: import
+                    k8s:app.kubernetes.io/name: postgresql
+                    k8s:app.kubernetes.io/component: database
+                    k8s:app.kubernetes.io/managed-by: cloudnative-pg
+                - matchLabels:
+                    k8s:app.kubernetes.io/controller: main
+                    k8s:app.kubernetes.io/instance: nextcloud-immich
+                    k8s:app.kubernetes.io/name: machine-learning
+                - matchLabels:
+                    k8s:app.kubernetes.io/controller: main
+                    k8s:app.kubernetes.io/instance: nextcloud-immich
+                    k8s:app.kubernetes.io/name: server
+              toPorts:
+                - ports:
+                    - port: "5432"
+                      protocol: TCP
+            - fromEndpoints:
+                - matchLabels:
+                    k8s:io.kubernetes.pod.namespace: cloudnative-pg
+                    k8s:app.kubernetes.io/name: cloudnative-pg
+                - matchLabels:
+                    k8s:cnpg.io/cluster: *name
+              toPorts:
+                - ports:
+                    - port: "8000"
+                      protocol: TCP
+            - fromEndpoints:
+                - matchLabels:
+                    k8s:io.kubernetes.pod.namespace: prometheus
+                    k8s:app.kubernetes.io/name: prometheus
+              toPorts:
+                - ports:
+                    - port: "9187"
+                      protocol: TCP
+          egress:
+            - toEndpoints:
+                - matchLabels:
+                    k8s:cnpg.io/cluster: *name
+              toPorts:
+                - ports:
+                    - port: "5432"
+                      protocol: TCP
+                    - port: "8000"
+                      protocol: TCP
+            - toEndpoints:
+                - matchLabels:
+                    k8s:cnpg.io/cluster: immich-postgres-v18
+              toPorts:
+                - ports:
+                    - port: "5432"
+                      protocol: TCP
+            - toEntities:
+                - kube-apiserver
+              toPorts:
+                - ports:
+                    - port: "6443"
+                      protocol: TCP
+            - toEndpoints:
+                - matchLabels:
+                    k8s:io.kubernetes.pod.namespace: kube-system
+                    k8s:k8s-app: kube-dns
+              toPorts:
+                - ports:
+                    - port: "53"
+                      protocol: ANY
+                  rules:
+                    dns:
+                      - matchName: "s3.${SECRET_DEFAULT_DOMAIN}"
+                      - matchName: "immich-postgres-rw.nextcloud.svc.cluster.local"
+                      - matchName: "immich-postgres-v18-rw.nextcloud.svc.cluster.local"
+            - toFQDNs:
+                - matchName: "s3.${SECRET_DEFAULT_DOMAIN}"
+              toPorts:
+                - ports:
+                    - port: "443"
+                      protocol: TCP

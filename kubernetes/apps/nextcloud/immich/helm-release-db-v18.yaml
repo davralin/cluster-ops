@@ -183,6 +183,8 @@ spec:
                 - matchLabels:
                     k8s:cnpg.io/cluster: *name
                 - matchLabels:
+                    k8s:cnpg.io/cluster: immich-postgres
+                - matchLabels:
                     k8s:cnpg.io/jobRole: import
                     k8s:app.kubernetes.io/name: postgresql
                     k8s:app.kubernetes.io/component: database
@@ -244,6 +246,7 @@ spec:
                   rules:
                     dns:
                       - matchName: "s3.${SECRET_DEFAULT_DOMAIN}"
+                      - matchName: "immich-postgres-rw.nextcloud.svc.cluster.local"
                       - matchName: "immich-postgres-v18-rw.nextcloud.svc.cluster.local"
             - toFQDNs:
                 - matchName: "s3.${SECRET_DEFAULT_DOMAIN}"

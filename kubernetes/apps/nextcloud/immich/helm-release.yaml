@@ -21,7 +21,7 @@ spec:
     remediation:
       retries: 10
   dependsOn:
-    - name: immich-postgres-v18
+    - name: immich-postgres
       namespace: flux-system
   values:
     immich:
@@ -46,7 +46,7 @@ spec:
                   secretKeyRef:
                     name: immich-pg-secret
                     key: username
-              DB_HOSTNAME: immich-postgres-v18-rw
+              DB_HOSTNAME: immich-postgres-rw
               DB_DATABASE_NAME: immich
               LOG_LEVEL: verbose
               REDIS_HOSTNAME: immich-valkey

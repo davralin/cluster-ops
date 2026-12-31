@@ -101,7 +101,7 @@ spec:
     - to:
         - podSelector:
             matchLabels:
-              cnpg.io/cluster: immich-postgres-v18
+              cnpg.io/cluster: immich-postgres
       ports:
         - port: 5432
           protocol: TCP
