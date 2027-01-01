@@ -28,6 +28,8 @@ spec:
   dependsOn:
     - name: plugin-barman-cloud
       namespace: flux-system
+    - name: cloudnative-pg-catalog
+      namespace: flux-system
   values:
     resources:
       - apiVersion: barmancloud.cnpg.io/v1
@@ -66,7 +68,11 @@ spec:
             enablePodAntiAffinity: true
             topologyKey: kubernetes.io/hostname
             podAntiAffinityType: required
-          imageName: ghcr.io/cloudnative-pg/postgis:19-3.7-standard-bookworm@sha256:a0147d641d7330da0c04eadc09bb35be8efed2d099f0599a23b4f2e2149260ba
+          imageCatalogRef:
+            apiGroup: postgresql.cnpg.io
+            kind: ClusterImageCatalog
+            name: postgis
+            major: 19
           primaryUpdateStrategy: unsupervised
           storage:
             size: 10Gi
