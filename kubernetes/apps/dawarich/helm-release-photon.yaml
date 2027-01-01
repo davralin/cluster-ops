@@ -53,10 +53,9 @@ spec:
               - -m
               - src.process_manager
             env:
-              UPDATE_STRATEGY: DISABLED
+              UPDATE_STRATEGY: SEQUENTIAL
+              UPDATE_INTERVAL: 720h
               INITIAL_DOWNLOAD: FALSE
-              SKIP_MD5_CHECK: TRUE
-              SKIP_SPACE_CHECK: TRUE
             probes:
               liveness: &probes
                 enabled: true
