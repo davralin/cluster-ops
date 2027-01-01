@@ -396,10 +396,9 @@ File: `helm-release-db.yaml` — no PostgreSQL version in the filename, Cluster 
 
 Uses `dysnix raw` chart to deploy CNPG resources. Key patterns:
 - 2 instances, `walStorage` enabled
-- Image via `imageCatalogRef`, never `imageName`. See `kubernetes/apps/cloudnative-pg/helm-release-catalog.yaml`
-  for the cluster-wide `ClusterImageCatalog`, its naming convention, supported majors, and the
-  major-upgrade (`pg_upgrade`) procedure. Databases needing a different engine (e.g. TimescaleDB for
-  tracearr) use a namespaced `ImageCatalog` inside their own db HelmRelease instead.
+- Image via `imageCatalogRef`, never `imageName`. See the cluster-wide `ClusterImageCatalog` in
+  `kubernetes/apps/cloudnative-pg/helm-release-catalog.yaml`. Databases needing a different engine
+  (e.g. TimescaleDB for tracearr) use a namespaced `ImageCatalog` inside their own db HelmRelease instead.
 - `dependsOn` both `cloudnative-pg-catalog` and `plugin-barman-cloud`
 - Backup with the barman-cloud plugin (`ObjectStore`) to S3 with `ScheduledBackup`
 - Managed roles with `basic-auth` secret
