@@ -30,10 +30,15 @@ spec:
       namespace: flux-system
   values:
     resources:
-      # Cluster-wide PostgreSQL image catalog. Clusters reference it with
-      # imageCatalogRef (name: postgresql, major: <N>).
-      # A new PostgreSQL major is added as a new entry; Clusters move to it
-      # with an in-place pg_upgrade by bumping imageCatalogRef.major.
+      # Cluster-wide catalog; name never hardcodes distro/image type.
+      # Clusters reference it via imageCatalogRef (name: postgresql, major: <N>).
+      # Major upgrade: add the new major as a new entry (keep the old one while
+      # any Cluster still uses it), take a fresh backup, then bump
+      # imageCatalogRef.major on one Cluster at a time — this triggers an
+      # in-place pg_upgrade, not a dump/import into a new cluster. Old and new
+      # image must share the same OS distribution. Afterwards take a new base
+      # backup (pre-upgrade backups can't be used for PITR) and run ANALYZE.
+      # Remove the old entry once no Cluster references it.
       - apiVersion: postgresql.cnpg.io/v1
         kind: ClusterImageCatalog
         metadata:
