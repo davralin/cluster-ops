@@ -53,4 +53,4 @@ spec:
         spec:
           images:
             - major: 19
-              image: ghcr.io/cloudnative-pg/postgis:19-3.7-standard-bookworm@sha256:a0147d641d7330da0c04eadc09bb35be8efed2d099f0599a23b4f2e2149260ba
+              image: ghcr.io/cloudnative-pg/postgis:19.0-3.7.1-standard-trixie@sha256:816cf170bd10efe34d55fdb5545fd84325592e937b378d97e39ef5e837541b88
