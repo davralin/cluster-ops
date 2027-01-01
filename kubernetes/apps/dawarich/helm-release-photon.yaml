@@ -53,13 +53,23 @@ spec:
               - -m
               - src.process_manager
             env:
-              UPDATE_STRATEGY: SEQUENTIAL
+              UPDATE_STRATEGY: PARALLEL
               UPDATE_INTERVAL: 720h
               INITIAL_DOWNLOAD: FALSE
             probes:
               liveness: &probes
                 enabled: true
-              readiness: *probes
+                custom: true
+                spec: &probeSpec
+                  tcpSocket:
+                    port: &port 2322
+                  periodSeconds: 10
+                  failureThreshold: 18
+              readiness:
+                <<: *probes
+                spec:
+                  <<: *probeSpec
+                  failureThreshold: 1
               startup: *probes
             securityContext:
               allowPrivilegeEscalation: false
@@ -78,7 +88,7 @@ spec:
         controller: photon
         ports:
           http:
-            port: 2322
+            port: *port
     persistence:
       photon:
         enabled: true
@@ -126,4 +136,4 @@ spec:
                       app.kubernetes.io/instance: dawarich-dawarich
                       app.kubernetes.io/name: dawarich-dawarich
               ports:
-                - port: 2322
+                - port: *port
