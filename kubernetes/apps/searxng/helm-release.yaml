@@ -50,7 +50,7 @@ spec:
           searxng:
             image:
               repository: docker.io/searxng/searxng
-              tag: 2026.12.29-520f91eae@sha256:3acf92d20ca26cbeb1763c996aab1d231721b33bd7b2ff46320609b880edc9f6
+              tag: 2027.1.1-a1085af57@sha256:e1c0acfad9b6c0eebe68e286bd3d59080593133e943a7da1afe6ffe42f96f35d
             env:
               TZ: "${TIMEZONE}"
               SEARXNG_BASE_URL: "https://searxng.${SECRET_DEFAULT_DOMAIN}"
