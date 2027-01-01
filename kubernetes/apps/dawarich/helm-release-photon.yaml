@@ -50,9 +50,45 @@ spec:
             command:
               - /photon/.venv/bin/python
             args:
-              - -m
-              - src.process_manager
+              - -c
+              - |
+                import logging, os, shutil, subprocess
+                from pathlib import Path
+                from src import check_remote, entrypoint, index, process_manager, update
+                from src.utils import config
+
+                # FILE_URL disables scheduling in photon-docker 2.5. Keep the manager's
+                # scheduler, backoff and index swap, using the same URL for HEAD and GET.
+                archive = '/' + os.environ['REVERSE_ARCHIVE']
+                check_remote.get_index_url_path = lambda *args: archive
+
+                def stream_index(strategy):
+                    update.prepare_temp_dir()
+                    try:
+                        temp = Path(config.TEMP_DIR)
+                        url = config.BASE_URL + archive
+                        size = update.get_remote_file_size(url)
+                        if not size or shutil.disk_usage(temp).free < size * 1.63:
+                            raise update.InsufficientSpaceError('Cannot reserve space for reverse index')
+                        # Stream to the PVC so the compressed archive never occupies disk.
+                        logging.info('Streaming reverse-only index from %s', url)
+                        subprocess.run([
+                            'bash', '-o', 'pipefail', '-c',
+                            'curl -fsS --connect-timeout 30 --speed-limit 1024 --speed-time 120 "$1" | '
+                            'lbzip2 -n 2 -dc | tar -xo -f -', 'download', url
+                        ], cwd=temp, check=True)
+                        source = temp / 'db' / 'photon_data'
+                        if not (source / 'node_1' / 'data').is_dir():
+                            raise RuntimeError('Unexpected reverse index layout')
+                        index.activate(str(source))
+                    finally:
+                        update.clear_temp_dir()
+
+                entrypoint.run_update = update.run_update = stream_index
+                process_manager.setup_logging()
+                process_manager.PhotonManager().run()
             env:
+              REVERSE_ARCHIVE: photon-db-planet-reverse-only.tar.bz2
               UPDATE_STRATEGY: PARALLEL
               UPDATE_INTERVAL: 720h
               INITIAL_DOWNLOAD: FALSE
