@@ -52,7 +52,8 @@ spec:
             args:
               - -c
               - |
-                import logging, os, shutil, subprocess
+                import logging, os, shutil, subprocess, time
+                import requests
                 from pathlib import Path
                 from src import check_remote, entrypoint, index, process_manager, update
                 from src.utils import config
@@ -61,6 +62,30 @@ spec:
                 # scheduler, backoff and index swap, using the same URL for HEAD and GET.
                 archive = '/' + os.environ['REVERSE_ARCHIVE']
                 check_remote.get_index_url_path = lambda *args: archive
+
+                def download(url, size, output):
+                    offset = 0
+                    headers = {}
+                    for attempt in range(5):
+                        if offset:
+                            headers['Range'] = f'bytes={offset}-'
+                        try:
+                            with requests.get(url, headers=headers, stream=True, timeout=120) as response:
+                                response.raise_for_status()
+                                if offset and response.headers.get('Content-Range') != f'bytes {offset}-{size-1}/{size}':
+                                    raise RuntimeError('Mirror did not resume at the requested offset')
+                                if response.headers.get('ETag'):
+                                    headers['If-Match'] = response.headers['ETag']
+                                for chunk in response.iter_content(1024 * 1024):
+                                    output.write(chunk)
+                                    offset += len(chunk)
+                                if offset == size:
+                                    return
+                        except requests.RequestException as error:
+                            logging.warning('Download interrupted: %s', error)
+                        logging.warning('Retrying reverse index at byte %d', offset)
+                        time.sleep(2 ** attempt)
+                    raise RuntimeError('Incomplete reverse index download')
 
                 def stream_index(strategy):
                     update.prepare_temp_dir()
@@ -72,11 +97,12 @@ spec:
                             raise update.InsufficientSpaceError('Cannot reserve space for reverse index')
                         # Stream to the PVC so the compressed archive never occupies disk.
                         logging.info('Streaming reverse-only index from %s', url)
-                        subprocess.run([
-                            'bash', '-o', 'pipefail', '-c',
-                            'curl -fsS --connect-timeout 30 --speed-limit 1024 --speed-time 120 "$1" | '
-                            'lbzip2 -n 2 -dc | tar -xo -f -', 'download', url
-                        ], cwd=temp, check=True)
+                        command = ['bash', '-o', 'pipefail', '-c', 'lbzip2 -n 2 -dc | tar -xo -f -']
+                        with subprocess.Popen(command, cwd=temp, stdin=subprocess.PIPE) as extract:
+                            with extract.stdin as output:
+                                download(url, size, output)
+                            if extract.wait():
+                                raise RuntimeError('Reverse index extraction failed')
                         source = temp / 'db' / 'photon_data'
                         if not (source / 'node_1' / 'data').is_dir():
                             raise RuntimeError('Unexpected reverse index layout')
