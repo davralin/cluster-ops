@@ -396,18 +396,10 @@ File: `helm-release-db.yaml` — no PostgreSQL version in the filename, Cluster 
 
 Uses `dysnix raw` chart to deploy CNPG resources. Key patterns:
 - 2 instances, `walStorage` enabled
-- Image via the cluster-wide `ClusterImageCatalog` `postgresql`
-  (`kubernetes/apps/cloudnative-pg/helm-release-catalog.yaml`), never `imageName`:
-  ```yaml
-  imageCatalogRef:
-    apiGroup: postgresql.cnpg.io
-    kind: ClusterImageCatalog
-    name: postgresql
-    major: 19
-  ```
-  Catalog names never hardcode distro or image type. Databases needing a different engine
-  (e.g. TimescaleDB for tracearr) use a namespaced `ImageCatalog` inside their own db HelmRelease.
-  Image-volume extensions (e.g. immich `vchord`) stay in the Cluster's `postgresql.extensions`.
+- Image via `imageCatalogRef`, never `imageName`. See `kubernetes/apps/cloudnative-pg/helm-release-catalog.yaml`
+  for the cluster-wide `ClusterImageCatalog`, its naming convention, supported majors, and the
+  major-upgrade (`pg_upgrade`) procedure. Databases needing a different engine (e.g. TimescaleDB for
+  tracearr) use a namespaced `ImageCatalog` inside their own db HelmRelease instead.
 - `dependsOn` both `cloudnative-pg-catalog` and `plugin-barman-cloud`
 - Backup with the barman-cloud plugin (`ObjectStore`) to S3 with `ScheduledBackup`
 - Managed roles with `basic-auth` secret
@@ -415,15 +407,6 @@ Uses `dysnix raw` chart to deploy CNPG resources. Key patterns:
 - NetworkPolicy: ingress from app pods + cnpg-operator namespace + monitoring, egress to peers + DNS + S3
 - CiliumNetworkPolicy: egress to kube-apiserver on port 6443
 - `enablePodMonitor: "${MONITORING_PROMETHEUS}"`
-
-### PostgreSQL major upgrades
-
-Major upgrades are in-place `pg_upgrade`, not a dump/import into a new cluster:
-1. Add the new major as a new entry in the `postgresql` catalog (keep the old entry while any Cluster uses it).
-2. Ensure a fresh backup exists, then bump `imageCatalogRef.major` on one Cluster at a time.
-3. Old and new image must use the same OS distribution; extensions must exist for the new major.
-4. After success, take a new base backup (pre-upgrade backups cannot be used for PITR) and run `ANALYZE`.
-5. Remove the old catalog entry once no Cluster references it.
 
 ## Secret Management
 
