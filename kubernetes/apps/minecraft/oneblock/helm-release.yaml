@@ -97,7 +97,7 @@ spec:
         env:
           - name: AONEBLOCK_URL
             # renovate: datasource=github-releases depName=BentoBoxWorld/AOneBlock
-            value: https://github.com/BentoBoxWorld/AOneBlock/releases/download/1.30.0/AOneBlock-1.30.0.jar
+            value: https://github.com/BentoBoxWorld/AOneBlock/releases/download/1.31.0/AOneBlock-1.31.0.jar
         volumeMounts:
           - name: datadir
             mountPath: /data
@@ -133,7 +133,7 @@ spec:
         - https://download.geysermc.org/v2/projects/geyser/versions/latest/builds/latest/downloads/spigot
         - https://download.geysermc.org/v2/projects/floodgate/versions/latest/builds/latest/downloads/spigot
         # renovate: datasource=github-releases depName=BentoBoxWorld/BentoBox
-        - https://github.com/BentoBoxWorld/BentoBox/releases/download/3.27.0/BentoBox-3.27.0.jar
+        - https://github.com/BentoBoxWorld/BentoBox/releases/download/3.27.1/BentoBox-3.27.1.jar
         # renovate: datasource=github-releases depName=sladkoff/minecraft-prometheus-exporter
         - https://github.com/sladkoff/minecraft-prometheus-exporter/releases/download/v3.1.2/minecraft-prometheus-exporter-3.1.2.jar
         # renovate: datasource=github-releases depName=ViaVersion/ViaVersion
