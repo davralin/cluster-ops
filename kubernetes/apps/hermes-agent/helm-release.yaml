@@ -212,6 +212,18 @@ spec:
             - to:
                 - namespaceSelector:
                     matchLabels:
+                      kubernetes.io/metadata.name: cloudroom
+                  podSelector:
+                    matchLabels:
+                      app.kubernetes.io/name: cloudroom
+              ports:
+                - port: 22
+                  protocol: TCP
+                - port: 9840
+                  protocol: TCP
+            - to:
+                - namespaceSelector:
+                    matchLabels:
                       kubernetes.io/metadata.name: haproxy-controller
                   podSelector:
                     matchLabels:
